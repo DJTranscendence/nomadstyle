@@ -40,7 +40,7 @@ export const Header = () => {
         <div className="flex-shrink-0">
           <Link href="/" className="flex flex-col items-center group">
             <div className="flex items-center gap-2">
-              <Home className="h-5 w-5 text-primary/40 group-hover:text-accent transition-colors duration-300" />
+              <Home className="h-5 w-5 text-primary/60 group-hover:text-accent transition-colors duration-300" />
               <span className="font-headline text-3xl tracking-tighter text-primary">Nomadstyle</span>
             </div>
             <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground -mt-1">Objects With Stories</span>

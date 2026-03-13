@@ -12,6 +12,7 @@ export const Header = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   const navLinks = [
+    { name: 'Home', href: '/' },
     { name: 'Jewellery', href: '/category/jewellery' },
     { name: 'Bags', href: '/category/bags' },
     { name: 'Accessories', href: '/category/accessories' },
@@ -25,7 +26,7 @@ export const Header = () => {
       <div className="container mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
         <div className="flex-1 hidden lg:flex items-center gap-6">
           <nav className="flex items-center gap-8">
-            {navLinks.slice(0, 3).map((link) => (
+            {navLinks.slice(0, 4).map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -40,7 +41,7 @@ export const Header = () => {
         <div className="flex-shrink-0">
           <Link href="/" className="flex flex-col items-center group">
             <div className="flex items-center gap-2">
-              <Home className="h-5 w-5 text-primary/60 group-hover:text-accent transition-colors duration-300" />
+              <Home className="h-6 w-6 text-accent transition-transform duration-300 group-hover:scale-110" />
               <span className="font-headline text-3xl tracking-tighter text-primary">Nomadstyle</span>
             </div>
             <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground -mt-1">Objects With Stories</span>
@@ -49,7 +50,7 @@ export const Header = () => {
 
         <div className="flex-1 flex items-center justify-end gap-4 md:gap-6">
           <nav className="hidden lg:flex items-center gap-8 mr-8">
-             {navLinks.slice(3).map((link) => (
+             {navLinks.slice(4).map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -82,13 +83,14 @@ export const Header = () => {
               </SheetTrigger>
               <SheetContent side="right" className="bg-background w-[300px] border-l border-border">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
-                <div className="flex flex-col gap-8 mt-12">
+                <div className="flex flex-col gap-6 mt-12">
                   {navLinks.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="text-xl font-headline hover:text-accent transition-colors border-b border-border/20 pb-2"
+                      className="text-xl font-headline hover:text-accent transition-colors border-b border-border/20 pb-2 flex items-center gap-3"
                     >
+                      {link.name === 'Home' && <Home className="h-5 w-5 text-accent" />}
                       {link.name}
                     </Link>
                   ))}

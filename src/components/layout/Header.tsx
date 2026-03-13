@@ -55,8 +55,9 @@ export const Header = () => {
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-sm font-medium tracking-widest uppercase text-foreground hover:text-accent transition-colors"
+                className="text-sm font-medium tracking-widest uppercase text-foreground hover:text-accent transition-colors flex items-center gap-2"
               >
+                {link.name === 'Home' && <Home className="h-4 w-4" />}
                 {link.name}
               </Link>
             ))}
@@ -66,7 +67,6 @@ export const Header = () => {
         <div className="flex-shrink-0">
           <Link href="/" className="flex flex-col items-center group">
             <div className="flex items-center gap-2">
-              <Home className="h-6 w-6 text-accent transition-transform duration-300 group-hover:scale-110" />
               <span className="font-headline text-3xl tracking-tighter text-primary">Nomadstyle</span>
             </div>
             <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground -mt-1">Objects With Stories</span>

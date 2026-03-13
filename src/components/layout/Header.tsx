@@ -65,13 +65,13 @@ export const Header = () => {
         </div>
 
         <div className="flex-shrink-0">
-          <Link href="/" className="flex items-center gap-4 group">
-            <div className="relative w-12 h-12 flex-shrink-0">
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="relative w-10 h-10 flex-shrink-0">
               <Image 
                 src="https://firebasestorage.googleapis.com/v0/b/studio-7133648095-40801.firebasestorage.app/o/Nomadstyle%20Logo.png?alt=media&token=52e0ce25-0c35-4830-a26d-685536fe59f0"
                 alt="Nomadstyle Logo"
-                width={48}
-                height={48}
+                width={40}
+                height={40}
                 className="object-contain transition-transform duration-500 group-hover:scale-110"
                 priority
               />

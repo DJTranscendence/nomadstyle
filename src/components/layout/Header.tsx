@@ -52,10 +52,7 @@ export const Header = () => {
     { name: 'Home', href: '/', icon: Home },
     { name: 'Jewellery', href: '/category/jewellery' },
     { name: 'Bags', href: '/category/bags' },
-    { name: 'Accessories', href: '/category/accessories' },
-    { name: 'Rare Finds', href: '/category/rare-finds' },
-    { name: 'Artisan Stories', href: '/journal' },
-    { name: 'Discoveries Map', href: '/map' },
+    { name: 'Unique Items', href: '/category/rare-finds' },
   ];
 
   const handleSignOut = () => {
@@ -71,22 +68,7 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border/50">
       <div className="container mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
-        <div className="flex-1 hidden lg:flex items-center gap-6">
-          <nav className="flex items-center gap-8">
-            {navLinks.slice(0, 4).map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium tracking-widest uppercase text-foreground hover:text-accent transition-colors flex items-center gap-2"
-              >
-                {link.icon && <link.icon className="h-4 w-4" />}
-                {link.name}
-              </Link>
-            ))}
-          </nav>
-        </div>
-
-        <div className="flex-shrink-0">
+        <div className="flex-1 hidden lg:flex items-center">
           <Link href="/" className="flex items-center group relative transition-all duration-300" style={logoContainerStyle}>
             <div className="relative w-10 h-10 flex-shrink-0">
               <Image 
@@ -115,157 +97,149 @@ export const Header = () => {
           </Link>
         </div>
 
-        <div className="flex-1 flex items-center justify-end gap-4 md:gap-6">
-          <nav className="hidden lg:flex items-center gap-8 mr-8">
-             {navLinks.slice(4).map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium tracking-widest uppercase text-foreground hover:text-accent transition-colors"
-              >
-                {link.name}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="text-foreground hover:bg-transparent hover:text-accent">
-              <Search className="h-5 w-5" />
-            </Button>
-            
-            <Link href="/cart">
-              <Button variant="ghost" size="icon" className="relative text-foreground hover:bg-transparent hover:text-accent">
-                <ShoppingBag className="h-5 w-5" />
-                {totalItems > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
-                    {totalItems}
-                  </span>
-                )}
-              </Button>
+        <nav className="hidden lg:flex items-center gap-12">
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-sm font-medium tracking-widest uppercase text-foreground hover:text-accent transition-colors flex items-center gap-2"
+            >
+              {link.name === 'Home' && <link.icon className="h-4 w-4" />}
+              {link.name}
             </Link>
+          ))}
+        </nav>
 
-            {!isUserLoading && (
-              user ? (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0">
-                      <Avatar className="h-10 w-10 rounded-none border border-border/50">
-                        <AvatarFallback className="bg-primary/5 text-primary text-xs font-bold uppercase">
-                          {user.email?.charAt(0) || <UserIcon className="h-4 w-4" />}
-                        </AvatarFallback>
-                      </Avatar>
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-56 rounded-none border-border" align="end" forceMount>
-                    <DropdownMenuLabel className="font-headline text-lg italic">
-                      My Discovery
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator className="bg-border/30" />
-                    <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer text-accent">
-                      <Link href="/admin/create" className="flex items-center gap-2">
-                        <PlusCircle className="h-3 w-3" /> Create New Listing
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer">
-                      <Link href="/admin/branding" className="flex items-center gap-2">
-                        <Move className="h-3 w-3" /> Brand Identity Tool
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer">
-                      <Link href="/profile">Profile Settings</Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="bg-border/30" />
-                    <DropdownMenuItem 
-                      onClick={handleSignOut}
-                      className="uppercase tracking-widest text-[10px] font-bold text-accent cursor-pointer flex items-center gap-2"
-                    >
-                      <LogOut className="h-3 w-3" /> Sign Out
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : (
-                <Link href="/auth">
-                  <Button variant="ghost" size="icon" className="text-foreground hover:bg-transparent hover:text-accent">
-                    <UserIcon className="h-5 w-5" />
+        <div className="flex-1 flex items-center justify-end gap-3">
+          <Button variant="ghost" size="icon" className="text-foreground hover:bg-transparent hover:text-accent">
+            <Search className="h-5 w-5" />
+          </Button>
+          
+          <Link href="/cart">
+            <Button variant="ghost" size="icon" className="relative text-foreground hover:bg-transparent hover:text-accent">
+              <ShoppingBag className="h-5 w-5" />
+              {totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
+                  {totalItems}
+                </span>
+              )}
+            </Button>
+          </Link>
+
+          {!isUserLoading && (
+            user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0">
+                    <Avatar className="h-10 w-10 rounded-none border border-border/50">
+                      <AvatarFallback className="bg-primary/5 text-primary text-xs font-bold uppercase">
+                        {user.email?.charAt(0) || <UserIcon className="h-4 w-4" />}
+                      </AvatarFallback>
+                    </Avatar>
                   </Button>
-                </Link>
-              )
-            )}
-
-            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="lg:hidden text-foreground hover:bg-transparent hover:text-accent">
-                  <Menu className="h-6 w-6" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="right" className="bg-background w-[300px] border-l border-border">
-                <SheetTitle className="sr-only">Menu</SheetTitle>
-                <div className="flex flex-col gap-6 mt-12">
-                  {navLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="text-xl font-headline text-foreground hover:text-accent transition-colors border-b border-border/20 pb-2 flex items-center gap-3"
-                    >
-                      {link.icon && <link.icon className="h-5 w-5 text-accent" />}
-                      {link.name}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56 rounded-none border-border" align="end" forceMount>
+                  <DropdownMenuLabel className="font-headline text-lg italic">
+                    My Discovery
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-border/30" />
+                  <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer text-accent">
+                    <Link href="/admin/create" className="flex items-center gap-2">
+                      <PlusCircle className="h-3 w-3" /> Create New Listing
                     </Link>
-                  ))}
-                  <div className="mt-8 flex flex-col gap-4">
-                    {user && (
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer">
+                    <Link href="/admin/branding" className="flex items-center gap-2">
+                      <Move className="h-3 w-3" /> Brand Identity Tool
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer">
+                    <Link href="/profile">Profile Settings</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-border/30" />
+                  <DropdownMenuItem 
+                    onClick={handleSignOut}
+                    className="uppercase tracking-widest text-[10px] font-bold text-accent cursor-pointer flex items-center gap-2"
+                  >
+                    <LogOut className="h-3 w-3" /> Sign Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Link href="/auth">
+                <Button variant="ghost" size="icon" className="text-foreground hover:bg-transparent hover:text-accent">
+                  <UserIcon className="h-5 w-5" />
+                </Button>
+              </Link>
+            )
+          )}
+
+          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="lg:hidden text-foreground hover:bg-transparent hover:text-accent">
+                <Menu className="h-6 w-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="bg-background w-[300px] border-l border-border">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <div className="flex flex-col gap-6 mt-12">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-xl font-headline text-foreground hover:text-accent transition-colors border-b border-border/20 pb-2 flex items-center gap-3"
+                  >
+                    {link.name === 'Home' && <link.icon className="h-5 w-5 text-accent" />}
+                    {link.name}
+                  </Link>
+                ))}
+                <div className="mt-8 flex flex-col gap-4">
+                  {user && (
+                    <Link 
+                      href="/admin/branding" 
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="text-sm uppercase tracking-widest text-accent font-bold flex items-center gap-2"
+                    >
+                      <Move className="h-3 w-3" /> Identity Designer
+                    </Link>
+                  )}
+                  {user ? (
+                    <>
                       <Link 
-                        href="/admin/branding" 
+                        href="/admin/create" 
                         onClick={() => setIsMobileMenuOpen(false)}
                         className="text-sm uppercase tracking-widest text-accent font-bold flex items-center gap-2"
                       >
-                        <Move className="h-3 w-3" /> Identity Designer
+                        <PlusCircle className="h-3 w-3" /> Create Listing
                       </Link>
-                    )}
-                    {user ? (
-                      <>
-                        <Link 
-                          href="/admin/create" 
-                          onClick={() => setIsMobileMenuOpen(false)}
-                          className="text-sm uppercase tracking-widest text-accent font-bold flex items-center gap-2"
-                        >
-                          <PlusCircle className="h-3 w-3" /> Create Listing
-                        </Link>
-                        <Link 
-                          href="/profile" 
-                          onClick={() => setIsMobileMenuOpen(false)}
-                          className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
-                        >
-                          My Profile
-                        </Link>
-                        <button 
-                          onClick={handleSignOut} 
-                          className="text-left text-sm uppercase tracking-widest text-accent hover:text-accent/80 transition-colors"
-                        >
-                          Sign Out
-                        </button>
-                      </>
-                    ) : (
                       <Link 
-                        href="/auth" 
+                        href="/profile" 
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="text-sm uppercase tracking-widest text-primary font-bold hover:text-accent transition-colors"
+                        className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
                       >
-                        Sign In / Join
+                        My Profile
                       </Link>
-                    )}
+                      <button 
+                        onClick={handleSignOut} 
+                        className="text-left text-sm uppercase tracking-widest text-accent hover:text-accent/80 transition-colors"
+                      >
+                        Sign Out
+                      </button>
+                    </>
+                  ) : (
                     <Link 
-                      href="/about" 
+                      href="/auth" 
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                      className="text-sm uppercase tracking-widest text-primary font-bold hover:text-accent transition-colors"
                     >
-                      About Us
+                      Sign In / Join
                     </Link>
-                  </div>
+                  )}
                 </div>
-              </SheetContent>
-            </Sheet>
-          </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
     </header>

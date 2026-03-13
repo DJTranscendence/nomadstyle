@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ShoppingBag, Search, Menu, X, Globe } from 'lucide-react';
+import { ShoppingBag, Search, Menu, X, Globe, Home } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
@@ -38,8 +38,11 @@ export const Header = () => {
         </div>
 
         <div className="flex-shrink-0">
-          <Link href="/" className="flex flex-col items-center">
-            <span className="font-headline text-3xl tracking-tighter text-primary">Nomadstyle</span>
+          <Link href="/" className="flex flex-col items-center group">
+            <div className="flex items-center gap-2">
+              <Home className="h-5 w-5 text-primary/40 group-hover:text-accent transition-colors duration-300" />
+              <span className="font-headline text-3xl tracking-tighter text-primary">Nomadstyle</span>
+            </div>
             <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground -mt-1">Objects With Stories</span>
           </Link>
         </div>

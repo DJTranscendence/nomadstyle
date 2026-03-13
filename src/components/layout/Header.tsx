@@ -1,0 +1,108 @@
+"use client";
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { ShoppingBag, Search, Menu, X, Globe } from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+
+export const Header = () => {
+  const { totalItems } = useCart();
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  const navLinks = [
+    { name: 'Jewellery', href: '/category/jewellery' },
+    { name: 'Bags', href: '/category/bags' },
+    { name: 'Accessories', href: '/category/accessories' },
+    { name: 'Rare Finds', href: '/category/rare-finds' },
+    { name: 'Artisan Stories', href: '/journal' },
+    { name: 'Discoveries Map', href: '/map' },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border/50">
+      <div className="container mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
+        <div className="flex-1 hidden lg:flex items-center gap-6">
+          <nav className="flex items-center gap-8">
+            {navLinks.slice(0, 3).map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-sm font-medium tracking-widest uppercase hover:text-accent transition-colors"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex-shrink-0">
+          <Link href="/" className="flex flex-col items-center">
+            <span className="font-headline text-3xl tracking-tighter text-primary">Nomadstyle</span>
+            <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground -mt-1">Objects With Stories</span>
+          </Link>
+        </div>
+
+        <div className="flex-1 flex items-center justify-end gap-4 md:gap-6">
+          <nav className="hidden lg:flex items-center gap-8 mr-8">
+             {navLinks.slice(3).map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-sm font-medium tracking-widest uppercase hover:text-accent transition-colors"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" className="hover:bg-transparent hover:text-accent">
+              <Search className="h-5 w-5" />
+            </Button>
+            <Link href="/cart">
+              <Button variant="ghost" size="icon" className="relative hover:bg-transparent hover:text-accent">
+                <ShoppingBag className="h-5 w-5" />
+                {totalItems > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
+                    {totalItems}
+                  </span>
+                )}
+              </Button>
+            </Link>
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="lg:hidden hover:bg-transparent hover:text-accent">
+                  <Menu className="h-6 w-6" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="bg-background w-[300px] border-l border-border">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <div className="flex flex-col gap-8 mt-12">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="text-xl font-headline hover:text-accent transition-colors border-b border-border/20 pb-2"
+                    >
+                      {link.name}
+                    </Link>
+                  ))}
+                  <div className="mt-8 flex flex-col gap-4">
+                    <Link href="/about" className="text-sm uppercase tracking-widest text-muted-foreground">About Us</Link>
+                    <Link href="/contact" className="text-sm uppercase tracking-widest text-muted-foreground">Contact</Link>
+                    <div className="flex items-center gap-2 mt-4 text-xs tracking-widest uppercase">
+                       <Globe className="h-3 w-3" />
+                       USD ($)
+                    </div>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};

@@ -1,0 +1,46 @@
+{
+  "placeholderImages": [
+    {
+      "id": "hero-main",
+      "description": "Cinematic travel shot of a desert landscape or artisan workshop",
+      "imageUrl": "https://picsum.photos/seed/nomad1/1920/1080",
+      "imageHint": "cinematic desert"
+    },
+    {
+      "id": "jewellery-1",
+      "description": "Handmade silver ring with tribal patterns",
+      "imageUrl": "https://picsum.photos/seed/ring1/800/1000",
+      "imageHint": "handmade ring"
+    },
+    {
+      "id": "bag-1",
+      "description": "Hand-woven leather tote bag from Morocco",
+      "imageUrl": "https://picsum.photos/seed/bag1/800/1000",
+      "imageHint": "woven bag"
+    },
+    {
+      "id": "accessory-1",
+      "description": "Hand-painted silk scarf from India",
+      "imageUrl": "https://picsum.photos/seed/scarf1/800/1000",
+      "imageHint": "silk scarf"
+    },
+    {
+      "id": "rare-find-1",
+      "description": "Antique brass vessel from Rajasthan",
+      "imageUrl": "https://picsum.photos/seed/rare1/800/1000",
+      "imageHint": "antique vessel"
+    },
+    {
+      "id": "rare-find-2",
+      "description": "Hand-carved wooden mask from Indonesia",
+      "imageUrl": "https://picsum.photos/seed/rare2/800/1000",
+      "imageHint": "wooden mask"
+    },
+    {
+      "id": "artisan-story-1",
+      "description": "Close up of hands working with silver in a Rajasthani workshop",
+      "imageUrl": "https://picsum.photos/seed/artisan1/1200/800",
+      "imageHint": "artisan hands"
+    }
+  ]
+}

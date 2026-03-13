@@ -43,7 +43,7 @@ export const Header = () => {
   };
 
   const logoContainerStyle = {
-    transform: branding?.headerLeftOffset !== undefined ? `translateX(${branding.headerLeftOffset}px)` : 'translateX(-80px)',
+    transform: `translate(${branding?.headerLeftOffset !== undefined ? branding.headerLeftOffset : -80}px, ${branding?.headerTopOffset !== undefined ? branding.headerTopOffset : 0}px)`,
     gap: branding?.logoTextGap !== undefined ? `${branding.logoTextGap}px` : '6px',
   };
 

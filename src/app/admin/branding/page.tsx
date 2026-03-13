@@ -19,6 +19,7 @@ const DEFAULT_BRANDING = {
   taglineTopOffset: -4,
   logoTextGap: 6,
   headerLeftOffset: -80,
+  headerTopOffset: 0,
 };
 
 export default function BrandingEditorPage() {
@@ -141,6 +142,17 @@ export default function BrandingEditorPage() {
                     onValueChange={([val]) => setBrSettings(s => ({ ...s, headerLeftOffset: val }))}
                   />
                 </div>
+
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center">
+                    <Label className="uppercase tracking-widest text-[10px] font-bold">Header Top Offset ({settings.headerTopOffset}px)</Label>
+                  </div>
+                  <Slider 
+                    value={[settings.headerTopOffset]} 
+                    min={-40} max={40} step={1}
+                    onValueChange={([val]) => setBrSettings(s => ({ ...s, headerTopOffset: val }))}
+                  />
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -151,7 +163,7 @@ export default function BrandingEditorPage() {
               <div className="h-40 bg-background border border-border/50 flex items-center justify-center overflow-hidden">
                 <div 
                   className="flex items-center" 
-                  style={{ transform: `translateX(${settings.headerLeftOffset}px)`, gap: `${settings.logoTextGap}px` }}
+                  style={{ transform: `translate(${settings.headerLeftOffset}px, ${settings.headerTopOffset}px)`, gap: `${settings.logoTextGap}px` }}
                 >
                   <div className="relative w-10 h-10 flex-shrink-0">
                     <Image 

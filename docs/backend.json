@@ -80,7 +80,8 @@
         "taglineLetterSpacing": { "type": "number", "description": "Letter spacing for tagline in em." },
         "taglineTopOffset": { "type": "number", "description": "Vertical offset for tagline in px." },
         "logoTextGap": { "type": "number", "description": "Gap between logo and text in px." },
-        "headerLeftOffset": { "type": "number", "description": "Horizontal offset for the entire block in px." }
+        "headerLeftOffset": { "type": "number", "description": "Horizontal offset for the entire block in px." },
+        "headerTopOffset": { "type": "number", "description": "Vertical offset for the entire block in px." }
       }
     }
   },

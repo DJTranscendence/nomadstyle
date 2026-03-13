@@ -65,7 +65,7 @@ export const Header = () => {
         </div>
 
         <div className="flex-shrink-0">
-          <Link href="/" className="flex items-center gap-2 group relative lg:-left-20 transition-all duration-300">
+          <Link href="/" className="flex items-center gap-1.5 group relative lg:-left-20 transition-all duration-300">
             <div className="relative w-10 h-10 flex-shrink-0">
               <Image 
                 src="https://firebasestorage.googleapis.com/v0/b/studio-7133648095-40801.firebasestorage.app/o/Nomadstyle%20Logo.png?alt=media&token=52e0ce25-0c35-4830-a26d-685536fe59f0"
@@ -78,7 +78,7 @@ export const Header = () => {
             </div>
             <div className="flex flex-col items-start">
               <span className="font-headline text-3xl tracking-tighter text-primary">Nomadstyle</span>
-              <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground -mt-1">Objects With Stories</span>
+              <span className="text-[10px] uppercase tracking-[0.55em] text-muted-foreground -mt-1 leading-none">Objects With Stories</span>
             </div>
           </Link>
         </div>

@@ -1,8 +1,8 @@
-
 "use client";
 
 import Link from 'next/link';
 import { useState } from 'react';
+import Image from 'next/image';
 import { ShoppingBag, Search, Menu, X, Globe, Home, User as UserIcon, LogOut, PlusCircle } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ export const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { name: 'Home', href: '/' },
+    { name: 'Home', href: '/', icon: Home },
     { name: 'Jewellery', href: '/category/jewellery' },
     { name: 'Bags', href: '/category/bags' },
     { name: 'Accessories', href: '/category/accessories' },
@@ -57,7 +57,7 @@ export const Header = () => {
                 href={link.href}
                 className="text-sm font-medium tracking-widest uppercase text-foreground hover:text-accent transition-colors flex items-center gap-2"
               >
-                {link.name === 'Home' && <Home className="h-4 w-4" />}
+                {link.icon && <link.icon className="h-4 w-4" />}
                 {link.name}
               </Link>
             ))}
@@ -65,11 +65,21 @@ export const Header = () => {
         </div>
 
         <div className="flex-shrink-0">
-          <Link href="/" className="flex flex-col items-center group">
-            <div className="flex items-center gap-2">
-              <span className="font-headline text-3xl tracking-tighter text-primary">Nomadstyle</span>
+          <Link href="/" className="flex items-center gap-4 group">
+            <div className="relative w-12 h-12 flex-shrink-0">
+              <Image 
+                src="https://firebasestorage.googleapis.com/v0/b/studio-7133648095-40801.firebasestorage.app/o/Nomadstyle%20Logo.png?alt=media&token=52e0ce25-0c35-4830-a26d-685536fe59f0"
+                alt="Nomadstyle Logo"
+                width={48}
+                height={48}
+                className="object-contain transition-transform duration-500 group-hover:scale-110"
+                priority
+              />
             </div>
-            <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground -mt-1">Objects With Stories</span>
+            <div className="flex flex-col items-start">
+              <span className="font-headline text-3xl tracking-tighter text-primary">Nomadstyle</span>
+              <span className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground -mt-1">Objects With Stories</span>
+            </div>
           </Link>
         </div>
 
@@ -161,7 +171,7 @@ export const Header = () => {
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="text-xl font-headline text-foreground hover:text-accent transition-colors border-b border-border/20 pb-2 flex items-center gap-3"
                     >
-                      {link.name === 'Home' && <Home className="h-5 w-5 text-accent" />}
+                      {link.icon && <link.icon className="h-5 w-5 text-accent" />}
                       {link.name}
                     </Link>
                   ))}

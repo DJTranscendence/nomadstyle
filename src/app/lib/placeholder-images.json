@@ -41,6 +41,12 @@
       "description": "Close up of hands working with silver in a Rajasthani workshop",
       "imageUrl": "https://picsum.photos/seed/artisan1/1200/800",
       "imageHint": "artisan hands"
+    },
+    {
+      "id": "brand-logo",
+      "description": "Nomadstyle Brand Logo",
+      "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-7133648095-40801.firebasestorage.app/o/Nomadstyle%20Logo.png?alt=media&token=52e0ce25-0c35-4830-a26d-685536fe59f0",
+      "imageHint": "brand logo"
     }
   ]
 }

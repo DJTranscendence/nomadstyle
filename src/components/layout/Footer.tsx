@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Instagram, Facebook, MapPin, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,16 @@ export const Footer = () => {
       <div className="container mx-auto px-4 md:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-24">
           <div className="space-y-6">
-            <Link href="/" className="inline-block">
+            <Link href="/" className="flex items-center gap-3 group">
+              <div className="relative w-8 h-8 flex-shrink-0">
+                <Image 
+                  src="https://firebasestorage.googleapis.com/v0/b/studio-7133648095-40801.firebasestorage.app/o/Nomadstyle%20Logo.png?alt=media&token=52e0ce25-0c35-4830-a26d-685536fe59f0"
+                  alt="Nomadstyle Logo"
+                  width={32}
+                  height={32}
+                  className="object-contain brightness-0 invert"
+                />
+              </div>
               <span className="font-headline text-3xl tracking-tighter text-background">Nomadstyle</span>
             </Link>
             <p className="text-muted-foreground text-sm max-w-xs leading-relaxed">

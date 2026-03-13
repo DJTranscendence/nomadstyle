@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Instagram, Facebook, MapPin } from 'lucide-react';
+import { Instagram, Facebook, MapPin, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -37,8 +37,10 @@ export const Footer = () => {
             <ul className="space-y-4 text-muted-foreground text-sm">
               <li><Link href="/journal" className="hover:text-background transition-colors">Artisan Stories</Link></li>
               <li><Link href="/map" className="hover:text-background transition-colors">Discoveries Map</Link></li>
+              <li><Link href="/admin/create" className="hover:text-accent transition-colors flex items-center gap-2">
+                <PlusCircle className="h-3 w-3" /> Create Listing
+              </Link></li>
               <li><Link href="/about" className="hover:text-background transition-colors">Our Philosophy</Link></li>
-              <li><Link href="/contact" className="hover:text-background transition-colors">Contact</Link></li>
               <li><Link href="/shipping" className="hover:text-background transition-colors">Shipping & Returns</Link></li>
             </ul>
           </div>

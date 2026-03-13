@@ -494,6 +494,23 @@ export default function CreateProductPage() {
             </Card>
           </div>
         </div>
+
+        {/* Bottom Actions */}
+        <div className="mt-16 pt-12 border-t border-border/50 flex flex-col sm:flex-row justify-end gap-6">
+          <Button 
+            variant="outline" 
+            className="rounded-none h-14 px-12 uppercase tracking-[0.2em] text-xs font-bold"
+          >
+            Save Draft
+          </Button>
+          <Button 
+            onClick={form.handleSubmit(onPublish)}
+            disabled={isPublishing}
+            className="rounded-none h-14 px-12 bg-primary hover:bg-accent transition-all uppercase tracking-[0.2em] text-xs font-bold"
+          >
+            {isPublishing ? <Loader2 className="h-4 w-4 animate-spin" /> : "Publish Discovery"}
+          </Button>
+        </div>
       </div>
     </div>
   );

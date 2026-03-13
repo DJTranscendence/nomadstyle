@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -62,9 +62,19 @@ export default function CreateProductPage() {
     imageAltTexts: { originalDescription: string; altText: string }[] 
   } | null>(null);
 
-  const { firestore } = useFirestore();
-  const { user } = useUser();
+  const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      toast({
+        title: "Identification Required",
+        description: "Please sign in to access the curator's workstation.",
+      });
+      router.push('/auth');
+    }
+  }, [user, isUserLoading, router]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -85,8 +95,8 @@ export default function CreateProductPage() {
     if (!values.origin || !values.materials || !values.artisanHistory) {
       toast({
         variant: "destructive",
-        title: "Missing Information",
-        description: "Please fill in origin, materials, and artisan history to generate a story.",
+        title: "Incomplete Provenance",
+        description: "Please fill in origin, materials, and artisan history to craft a narrative.",
       });
       return;
     }
@@ -100,14 +110,14 @@ export default function CreateProductPage() {
       });
       setGeneratedStory(result);
       toast({
-        title: "Story Generated",
-        description: "A unique narrative has been crafted for your discovery.",
+        title: "Narrative Crafted",
+        description: "The object's journey has been poetically documented.",
       });
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Generation Failed",
-        description: "The scribe encountered an error. Please try again.",
+        title: "Scribe Error",
+        description: "The AI assistant could not weave the story at this time.",
       });
     } finally {
       setIsGeneratingStory(false);
@@ -118,8 +128,8 @@ export default function CreateProductPage() {
     if (!generatedStory) {
       toast({
         variant: "destructive",
-        title: "No Content",
-        description: "Generate a product story first to provide context for SEO.",
+        title: "Missing Context",
+        description: "Craft a narrative first to provide context for optimization.",
       });
       return;
     }
@@ -136,14 +146,14 @@ export default function CreateProductPage() {
       });
       setGeneratedSeo(result);
       toast({
-        title: "SEO Meta Created",
-        description: "Your listing is now optimized for global search.",
+        title: "Optimization Complete",
+        description: "Metadata has been refined for global discoverability.",
       });
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "SEO Generation Failed",
-        description: "Could not optimize at this time.",
+        title: "Optimization Failed",
+        description: "Could not refine metadata at this time.",
       });
     } finally {
       setIsGeneratingSeo(false);
@@ -151,14 +161,10 @@ export default function CreateProductPage() {
   }
 
   async function onPublish(values: z.infer<typeof formSchema>) {
-    if (!user) {
-      toast({ variant: "destructive", title: "Authentication Required", description: "You must be signed in to publish." });
-      return;
-    }
+    if (!user) return;
 
     setIsPublishing(true);
     const productsRef = collection(firestore, 'products');
-    
     const slug = values.name.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
     
     addDocumentNonBlocking(productsRef, {
@@ -172,7 +178,7 @@ export default function CreateProductPage() {
       story: generatedStory?.story || "",
       createdBy: user.uid,
       createdAt: serverTimestamp(),
-      image: `https://picsum.photos/seed/${slug}/800/1000`, // Placeholder for now
+      image: `https://picsum.photos/seed/${slug}/800/1000`,
       stock: 10,
     }).then(() => {
       toast({
@@ -183,13 +189,21 @@ export default function CreateProductPage() {
     }).finally(() => setIsPublishing(false));
   }
 
+  if (isUserLoading || !user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="container mx-auto px-4 md:px-8 pt-12">
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-12 gap-6">
           <div className="space-y-2">
             <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors mb-4">
-              <ArrowLeft className="h-3 w-3" /> Back to Dashboard
+              <ArrowLeft className="h-3 w-3" /> Exit Curating
             </Link>
             <h1 className="font-headline text-4xl md:text-5xl lg:text-6xl">Listing Creator</h1>
             <p className="text-muted-foreground text-lg max-w-xl">
@@ -211,7 +225,6 @@ export default function CreateProductPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Form Section */}
           <div className="lg:col-span-7 space-y-12">
             <Form {...form}>
               <form className="space-y-12">
@@ -295,7 +308,7 @@ export default function CreateProductPage() {
                       className="bg-accent hover:bg-accent/90 text-white rounded-none h-10 px-6 uppercase tracking-widest text-[10px] font-bold gap-2"
                     >
                       {isGeneratingStory ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-                      Generate Story
+                      Weave Narrative
                     </Button>
                   </div>
                   <FormField
@@ -349,7 +362,7 @@ export default function CreateProductPage() {
                       className="border-primary text-primary hover:bg-primary/5 rounded-none h-10 px-6 uppercase tracking-widest text-[10px] font-bold gap-2"
                     >
                       {isGeneratingSeo ? <Loader2 className="h-3 w-3 animate-spin" /> : <Globe className="h-3 w-3" />}
-                      Optimize Meta
+                      Refine Metadata
                     </Button>
                   </div>
                   <FormField
@@ -389,28 +402,27 @@ export default function CreateProductPage() {
             </Form>
           </div>
 
-          {/* AI Output Sidebar */}
           <div className="lg:col-span-5 space-y-8">
             <Card className="rounded-none border-none bg-secondary/20 shadow-none">
               <CardHeader>
                 <CardTitle className="font-headline text-xl flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-accent" />
-                  Generated Content
+                  Editorial Preview
                 </CardTitle>
                 <CardDescription className="text-[10px] uppercase tracking-widest">
-                  Preview of the AI-crafted narrative
+                  Crafted by the AI Curator
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {!generatedStory ? (
                   <div className="py-12 text-center space-y-2 border-2 border-dashed border-border/50">
                     <Sparkles className="h-8 w-8 text-muted-foreground/30 mx-auto" />
-                    <p className="text-sm text-muted-foreground italic">Fill in provenance details to craft a story.</p>
+                    <p className="text-sm text-muted-foreground italic">Provide provenance details to weave a story.</p>
                   </div>
                 ) : (
                   <div className="space-y-6 animate-fade-in">
                     <div className="space-y-2">
-                      <span className="text-[10px] uppercase tracking-widest text-accent font-bold">Poetic Headline</span>
+                      <span className="text-[10px] uppercase tracking-widest text-accent font-bold">Headline</span>
                       <p className="font-headline text-2xl italic">"{generatedStory.headline}"</p>
                     </div>
                     <div className="space-y-2">
@@ -438,7 +450,7 @@ export default function CreateProductPage() {
                 {!generatedSeo ? (
                   <div className="py-12 text-center space-y-2 border-2 border-dashed border-border/50">
                     <Search className="h-8 w-8 text-muted-foreground/30 mx-auto" />
-                    <p className="text-sm text-muted-foreground italic">Optimize once the story is generated.</p>
+                    <p className="text-sm text-muted-foreground italic">Metadata will be refined once the story exists.</p>
                   </div>
                 ) : (
                   <div className="space-y-6 animate-fade-in">

@@ -99,10 +99,10 @@ export const Header = () => {
             </div>
             <div className="flex flex-col items-start">
               <span 
-                className="font-headline text-3xl tracking-tighter text-primary leading-none"
+                className="font-headline text-3xl tracking-tighter text-primary uppercase leading-none"
                 style={brandStyle}
               >
-                Nomadstyle
+                NOMADSTYLE
               </span>
               <span 
                 className="text-[10px] uppercase text-muted-foreground leading-none"

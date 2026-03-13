@@ -58,7 +58,7 @@ export default function BrandingEditorPage() {
             </Link>
             <h1 className="font-headline text-4xl md:text-5xl lg:text-6xl">Brand Identity Tool</h1>
             <p className="text-muted-foreground text-lg max-w-xl">
-              Fine-tune the typography and alignment of the Nomadstyle logo mark.
+              Fine-tune the typography and alignment of the NOMADSTYLE logo mark.
             </p>
           </div>
           <div className="flex gap-4">
@@ -81,7 +81,7 @@ export default function BrandingEditorPage() {
               <CardContent className="space-y-8">
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <Label className="uppercase tracking-widest text-[10px] font-bold">Nomadstyle Kerning ({settings.brandLetterSpacing}em)</Label>
+                    <Label className="uppercase tracking-widest text-[10px] font-bold">NOMADSTYLE Kerning ({settings.brandLetterSpacing}em)</Label>
                   </div>
                   <Slider 
                     value={[settings.brandLetterSpacing]} 
@@ -164,10 +164,10 @@ export default function BrandingEditorPage() {
                   </div>
                   <div className="flex flex-col items-start">
                     <span 
-                      className="font-headline text-3xl tracking-tighter text-primary leading-none"
+                      className="font-headline text-3xl tracking-tighter text-primary uppercase leading-none"
                       style={{ letterSpacing: `${settings.brandLetterSpacing}em` }}
                     >
-                      Nomadstyle
+                      NOMADSTYLE
                     </span>
                     <span 
                       className="text-[10px] uppercase text-muted-foreground leading-none"

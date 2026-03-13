@@ -1,10 +1,11 @@
+
 {
   "entities": {
     "UserProfile": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user's profile information within the Nomadstyle application, including personal details and assigned role for access control. This entity stores non-authentication-sensitive user data.",
+      "description": "Represents a user's profile information within the Nomadstyle application, including personal details and assigned role for access control.",
       "properties": {
         "id": {
           "type": "string",
@@ -12,7 +13,7 @@
         },
         "email": {
           "type": "string",
-          "description": "The user's unique email address, used for communication and identification.",
+          "description": "The user's unique email address.",
           "format": "email"
         },
         "firstName": {
@@ -23,25 +24,16 @@
           "type": "string",
           "description": "The user's last name."
         },
-        "phone": {
-          "type": "string",
-          "description": "The user's primary phone number, primarily for order-related communication. Optional."
-        },
         "role": {
           "type": "string",
-          "description": "The role assigned to the user, determining their access level within the application.",
-          "items": {
-            "type": "string"
-          }
+          "description": "The role assigned to the user (e.g., 'user', 'admin')."
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp indicating when the user account was initially created.",
           "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp indicating the last time the user's profile information was updated.",
           "format": "date-time"
         }
       },
@@ -55,87 +47,29 @@
         "updatedAt"
       ]
     },
-    "UserAddress": {
+    "Product": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UserAddress",
+      "title": "Product",
       "type": "object",
-      "description": "Represents a physical address associated with a user, used for shipping, billing, or other contact purposes within the Nomadstyle application.",
+      "description": "Represents a curated object in the Nomadstyle catalog.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserAddress entity."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the UserProfile this address belongs to. (Relationship: UserProfile 1:N UserAddress)"
-        },
-        "addressType": {
-          "type": "string",
-          "description": "Categorization of the address (e.g., shipping, billing, home).",
-          "items": {
-            "type": "string"
-          }
-        },
-        "recipientName": {
-          "type": "string",
-          "description": "The full name of the intended recipient at this address, which may differ from the user's name."
-        },
-        "street1": {
-          "type": "string",
-          "description": "The primary street address line."
-        },
-        "street2": {
-          "type": "string",
-          "description": "The secondary street address line, apartment number, or suite number. Optional."
-        },
-        "city": {
-          "type": "string",
-          "description": "The city of the address."
-        },
-        "stateProvince": {
-          "type": "string",
-          "description": "The state, province, or region of the address."
-        },
-        "postalCode": {
-          "type": "string",
-          "description": "The postal or ZIP code of the address."
-        },
-        "country": {
-          "type": "string",
-          "description": "The country of the address."
-        },
-        "isDefaultShipping": {
-          "type": "boolean",
-          "description": "Flag indicating if this address is designated as the user's default shipping address."
-        },
-        "isDefaultBilling": {
-          "type": "boolean",
-          "description": "Flag indicating if this address is designated as the user's default billing address."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp indicating when this address record was created.",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "description": "Timestamp indicating the last time this address record was updated.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "slug": { "type": "string" },
+        "category": { "type": "string" },
+        "price": { "type": "number" },
+        "origin": { "type": "string" },
+        "materials": { "type": "string" },
+        "story": { "type": "string" },
+        "headline": { "type": "string" },
+        "image": { "type": "string" },
+        "stock": { "type": "number" },
+        "isRare": { "type": "boolean" },
+        "isLimited": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "userId",
-        "addressType",
-        "recipientName",
-        "street1",
-        "city",
-        "stateProvince",
-        "postalCode",
-        "country",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["name", "slug", "category", "price", "origin", "createdAt"]
     }
   },
   "auth": {
@@ -153,46 +87,19 @@
           "schema": {
             "$ref": "#/backend/entities/UserProfile"
           },
-          "description": "Stores user profile information, where the document ID `{userId}` matches the Firebase Authentication UID. Includes the user's assigned role, primarily for display or non-global authorization purposes. For global admin roles, refer to '/roles_admin/{userId}'."
+          "description": "Stores user profile information."
         }
       },
       {
-        "path": "/users/{userId}/addresses/{addressId}",
+        "path": "/products/{productId}",
         "definition": {
-          "entityName": "UserAddress",
+          "entityName": "Product",
           "schema": {
-            "$ref": "#/backend/entities/UserAddress"
+            "$ref": "#/backend/entities/Product"
           },
-          "description": "Stores individual user addresses, nested under the owning user's path. The 'userId' field within the document is denormalized to explicitly link to the parent user for authorization independence, ensuring rules can verify ownership without requiring a 'get()' call.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who owns this address. Must match request.auth.uid."
-            },
-            {
-              "name": "addressId",
-              "description": "The unique identifier for the specific address."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/roles_admin/{userId}",
-        "definition": {
-          "entityName": "AdminRole",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "A collection where the existence of a document at `{userId}` signifies that the corresponding user is a global administrator. This structure supports 'Existence over Content' for robust and authorization-independent global role checks in security rules.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user who possesses the admin role. This document itself can be empty or contain minimal data like a creation timestamp."
-            }
-          ]
+          "description": "Stores curated product listings."
         }
       }
-    ],
-    "reasoning": "The Firestore data structure for Nomadstyle prioritizes security, scalability, and debuggability by adhering strictly to the core design principles. We employ a path-based ownership model for user-specific data and a segregated collection for global roles, ensuring robust authorization independent of hierarchical data dependencies.\n\n**Authorization Independence:**\n1.  **User Profile Data (`/user_profiles/{userId}`):** User profiles are stored at `/user_profiles/{userId}`, where `{userId}` directly corresponds to `request.auth.uid`. This allows security rules to evaluate authorization using `request.auth.uid == userId` without needing to fetch any parent document, making it atomically verifiable.\n2.  **User Address Data (`/users/{userId}/addresses/{addressId}`):** User addresses are nested under their respective user profiles. Crucially, each `UserAddress` document explicitly includes a `userId` field. This denormalization means that security rules can directly check `request.auth.uid == userId` (from the path) and `resource.data.userId == userId` (from the document itself) without any `get()` operations on the parent `UserProfile` document. This allows for atomic creation or updates of an address.\n3.  **Global Admin Roles (`/roles_admin/{userId}`):** For global administrator authorization, a dedicated top-level collection `/roles_admin` is used. An admin's `userId` is present as a document ID in this collection. Security rules can verify admin status using an `exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))` check. This method adheres to the 'Existence over Content' principle for global roles, eliminating any need for complex `get()` calls on potentially unrelated documents.\n\n**Support for Query Against Permitted Subsets (QAPs):**\n1.  **User Profiles:** Users can only read/write their own profile at `/user_profiles/{request.auth.uid}`. This naturally allows for efficient and secure 'get' operations and prevents unauthorized 'list' operations across all profiles, ensuring only administrators can perform broader queries if explicitly permitted.\n2.  **User Addresses:** By nesting addresses under `/users/{userId}/addresses/{addressId}`, a user can only query their own addresses at `/users/{request.auth.uid}/addresses`. This path structure inherently enforces that `list` operations are constrained to the authenticated user's data, satisfying QAPs by making it impossible for a user to query addresses belonging to other users. Any `list` query must include `request.auth.uid` in the path, otherwise it would be rejected by rules.\n3.  **Admin Roles:** The `/roles_admin` collection is designed for specific existence checks rather than general listing by regular users. Listing of admin UIDs would typically be restricted to other admins or backend processes, thus maintaining the QAP principle by preventing unauthorized broad access."
+    ]
   }
 }

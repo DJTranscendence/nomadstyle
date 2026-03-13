@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ShoppingBag, Search, Menu, X, Globe, Home, User as UserIcon, LogOut } from 'lucide-react';
+import { ShoppingBag, Search, Menu, X, Globe, Home, User as UserIcon, LogOut, PlusCircle } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
@@ -116,11 +117,13 @@ export const Header = () => {
                       My Discovery
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator className="bg-border/30" />
-                    <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer">
-                      <Link href="/profile">Profile Settings</Link>
+                    <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer text-accent">
+                      <Link href="/admin/create" className="flex items-center gap-2">
+                        <PlusCircle className="h-3 w-3" /> Create New Listing
+                      </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer">
-                      <Link href="/orders">Order History</Link>
+                      <Link href="/profile">Profile Settings</Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-border/30" />
                     <DropdownMenuItem 
@@ -162,6 +165,9 @@ export const Header = () => {
                   <div className="mt-8 flex flex-col gap-4">
                     {user ? (
                       <>
+                        <Link href="/admin/create" className="text-sm uppercase tracking-widest text-accent font-bold flex items-center gap-2">
+                          <PlusCircle className="h-3 w-3" /> Create Listing
+                        </Link>
                         <Link href="/profile" className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">My Profile</Link>
                         <button onClick={handleSignOut} className="text-left text-sm uppercase tracking-widest text-accent hover:text-accent/80 transition-colors">Sign Out</button>
                       </>
@@ -169,10 +175,6 @@ export const Header = () => {
                       <Link href="/auth" className="text-sm uppercase tracking-widest text-primary font-bold hover:text-accent transition-colors">Sign In / Join</Link>
                     )}
                     <Link href="/about" className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
-                    <div className="flex items-center gap-2 mt-4 text-xs tracking-widest uppercase text-muted-foreground">
-                       <Globe className="h-3 w-3" />
-                       USD ($)
-                    </div>
                   </div>
                 </div>
               </SheetContent>

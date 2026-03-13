@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -16,6 +17,8 @@ import {
   History
 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -34,12 +37,16 @@ import { Separator } from '@/components/ui/separator';
 import { toast } from '@/hooks/use-toast';
 import { generateProductStory } from '@/ai/flows/generate-product-story';
 import { generateSeoMeta } from '@/ai/flows/generate-seo-meta';
+import { useFirestore, useUser } from '@/firebase';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Name is required'),
+  price: z.coerce.number().min(1, 'Price is required'),
   origin: z.string().min(2, 'Origin is required'),
   materials: z.string().min(2, 'Materials description is required'),
   artisanHistory: z.string().min(10, 'Artisan history is required for a rich story'),
+  category: z.string().min(2, 'Category is required'),
   keywords: z.string().optional(),
   imageDescriptions: z.string().optional(),
 });
@@ -47,6 +54,7 @@ const formSchema = z.object({
 export default function CreateProductPage() {
   const [isGeneratingStory, setIsGeneratingStory] = useState(false);
   const [isGeneratingSeo, setIsGeneratingSeo] = useState(false);
+  const [isPublishing, setIsPublishing] = useState(false);
   const [generatedStory, setGeneratedStory] = useState<{ headline: string; story: string } | null>(null);
   const [generatedSeo, setGeneratedSeo] = useState<{ 
     metaTitle: string; 
@@ -54,13 +62,19 @@ export default function CreateProductPage() {
     imageAltTexts: { originalDescription: string; altText: string }[] 
   } | null>(null);
 
+  const { firestore } = useFirestore();
+  const { user } = useUser();
+  const router = useRouter();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
+      price: 0,
       origin: '',
       materials: '',
       artisanHistory: '',
+      category: 'Jewellery',
       keywords: '',
       imageDescriptions: '',
     },
@@ -136,6 +150,39 @@ export default function CreateProductPage() {
     }
   }
 
+  async function onPublish(values: z.infer<typeof formSchema>) {
+    if (!user) {
+      toast({ variant: "destructive", title: "Authentication Required", description: "You must be signed in to publish." });
+      return;
+    }
+
+    setIsPublishing(true);
+    const productsRef = collection(firestore, 'products');
+    
+    const slug = values.name.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+    
+    addDocumentNonBlocking(productsRef, {
+      name: values.name,
+      slug,
+      price: values.price,
+      origin: values.origin,
+      materials: values.materials,
+      category: values.category,
+      headline: generatedStory?.headline || "",
+      story: generatedStory?.story || "",
+      createdBy: user.uid,
+      createdAt: serverTimestamp(),
+      image: `https://picsum.photos/seed/${slug}/800/1000`, // Placeholder for now
+      stock: 10,
+    }).then(() => {
+      toast({
+        title: "Discovery Published",
+        description: `${values.name} is now live in the global catalog.`,
+      });
+      router.push('/');
+    }).finally(() => setIsPublishing(false));
+  }
+
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="container mx-auto px-4 md:px-8 pt-12">
@@ -153,8 +200,12 @@ export default function CreateProductPage() {
             <Button variant="outline" className="rounded-none h-12 px-8 uppercase tracking-widest text-xs font-bold">
               Save Draft
             </Button>
-            <Button className="rounded-none h-12 px-8 bg-primary hover:bg-accent transition-all uppercase tracking-widest text-xs font-bold">
-              Publish Discovery
+            <Button 
+              onClick={form.handleSubmit(onPublish)}
+              disabled={isPublishing}
+              className="rounded-none h-12 px-8 bg-primary hover:bg-accent transition-all uppercase tracking-widest text-xs font-bold"
+            >
+              {isPublishing ? <Loader2 className="h-4 w-4 animate-spin" /> : "Publish Discovery"}
             </Button>
           </div>
         </div>
@@ -187,12 +238,38 @@ export default function CreateProductPage() {
                     />
                     <FormField
                       control={form.control}
+                      name="price"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="uppercase tracking-widest text-[10px] font-bold">Price (USD)</FormLabel>
+                          <FormControl>
+                            <Input type="number" placeholder="185" {...field} className="rounded-none focus-visible:ring-accent" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
                       name="origin"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="uppercase tracking-widest text-[10px] font-bold">Origin</FormLabel>
                           <FormControl>
                             <Input placeholder="e.g., Pushkar, Rajasthan" {...field} className="rounded-none focus-visible:ring-accent" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="category"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="uppercase tracking-widest text-[10px] font-bold">Category</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g., Jewellery" {...field} className="rounded-none focus-visible:ring-accent" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>

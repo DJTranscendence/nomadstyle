@@ -44,7 +44,7 @@ export const Header = () => {
   };
 
   const logoContainerStyle = {
-    transform: `translate(${branding?.headerLeftOffset !== undefined ? branding.headerLeftOffset : -80}px, ${branding?.headerTopOffset !== undefined ? branding.headerTopOffset : 0}px)`,
+    transform: `translate(${branding?.headerLeftOffset !== undefined ? branding.headerLeftOffset : 0}px, ${branding?.headerTopOffset !== undefined ? branding.headerTopOffset : 0}px)`,
     gap: branding?.logoTextGap !== undefined ? `${branding.logoTextGap}px` : '6px',
   };
 
@@ -68,7 +68,7 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border/50">
       <div className="container mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
-        <div className="flex-1 hidden lg:flex items-center">
+        <div className="flex-1 flex items-center">
           <Link href="/" className="flex items-center group relative transition-all duration-300" style={logoContainerStyle}>
             <div className="relative w-10 h-10 flex-shrink-0">
               <Image 
@@ -82,13 +82,13 @@ export const Header = () => {
             </div>
             <div className="flex flex-col items-start">
               <span 
-                className="font-headline text-3xl tracking-tighter text-primary leading-none"
+                className="font-headline text-2xl md:text-3xl tracking-tighter text-primary leading-none"
                 style={brandStyle}
               >
                 Nomadstyle
               </span>
               <span 
-                className="text-[10px] uppercase text-muted-foreground leading-none"
+                className="text-[8px] md:text-[10px] uppercase text-muted-foreground leading-none"
                 style={taglineStyle}
               >
                 Objects With Stories

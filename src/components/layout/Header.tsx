@@ -67,9 +67,10 @@ export const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border/50">
-      <div className="container mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
-        <div className="flex-1 flex items-center">
-          <Link href="/" className="flex items-center group relative transition-all duration-300" style={logoContainerStyle}>
+      <div className="container mx-auto px-4 md:px-8 h-20 flex items-center justify-between gap-4">
+        {/* Left Section: Brand */}
+        <div className="flex-none md:flex-1 flex items-center overflow-visible">
+          <Link href="/" className="flex items-center group relative transition-all duration-300 whitespace-nowrap" style={logoContainerStyle}>
             <div className="relative w-10 h-10 flex-shrink-0">
               <Image 
                 src="https://firebasestorage.googleapis.com/v0/b/studio-7133648095-40801.firebasestorage.app/o/Nomadstyle%20Logo.png?alt=media&token=52e0ce25-0c35-4830-a26d-685536fe59f0"
@@ -97,12 +98,13 @@ export const Header = () => {
           </Link>
         </div>
 
-        <nav className="hidden lg:flex items-center gap-12">
+        {/* Center Section: Navigation */}
+        <nav className="hidden md:flex items-center justify-center gap-6 lg:gap-12 flex-none">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium tracking-widest uppercase text-foreground hover:text-accent transition-colors flex items-center gap-2"
+              className="text-[10px] lg:text-sm font-medium tracking-widest uppercase text-foreground hover:text-accent transition-colors flex items-center gap-2 whitespace-nowrap"
             >
               {link.name === 'Home' && <link.icon className="h-4 w-4" />}
               {link.name}
@@ -110,8 +112,9 @@ export const Header = () => {
           ))}
         </nav>
 
-        <div className="flex-1 flex items-center justify-end gap-3">
-          <Button variant="ghost" size="icon" className="text-foreground hover:bg-transparent hover:text-accent">
+        {/* Right Section: Icons */}
+        <div className="flex-1 flex items-center justify-end gap-1 md:gap-3">
+          <Button variant="ghost" size="icon" className="text-foreground hover:bg-transparent hover:text-accent hidden sm:flex">
             <Search className="h-5 w-5" />
           </Button>
           
@@ -176,7 +179,7 @@ export const Header = () => {
 
           <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden text-foreground hover:bg-transparent hover:text-accent">
+              <Button variant="ghost" size="icon" className="md:hidden text-foreground hover:bg-transparent hover:text-accent">
                 <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>

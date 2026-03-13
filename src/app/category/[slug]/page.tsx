@@ -2,7 +2,7 @@
 "use client";
 
 import { useParams } from 'next/navigation';
-import { PRODUCTS, CATEGORIES } from '@/lib/data';
+import { PRODUCTS } from '@/lib/data';
 import { ProductCard } from '@/components/shared/ProductCard';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -32,13 +32,15 @@ export default function CategoryPage() {
   return (
     <div className="min-h-screen pb-24 pt-12">
       <div className="container mx-auto px-4 md:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-          <div className="space-y-4">
-            <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors mb-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-12">
+          <div className="flex flex-col gap-8">
+            <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors">
               <ArrowLeft className="h-3 w-3" /> Back to Home
             </Link>
-            <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold">Category</span>
-            <h1 className="font-headline text-4xl md:text-6xl lg:text-7xl">{categoryName}</h1>
+            <div className="space-y-4">
+              <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold block">Category</span>
+              <h1 className="font-headline text-4xl md:text-6xl lg:text-7xl">{categoryName}</h1>
+            </div>
           </div>
           <p className="text-muted-foreground max-w-md leading-relaxed">
             Exploring the world's most unique cultural artifacts, curated with intention and a deep appreciation for heritage.

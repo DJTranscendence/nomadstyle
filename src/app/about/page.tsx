@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Globe, Heart, ShieldCheck, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function AboutPage() {
   const pillars = [
@@ -32,21 +33,22 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen pb-24 pt-12">
       <div className="container mx-auto px-4 md:px-8">
-        <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors mb-12">
-          <ArrowLeft className="h-3 w-3" /> Back to Home
-        </Link>
-
         <div className="max-w-6xl mx-auto space-y-32">
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-            <div className="space-y-8">
-              <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold">Our Philosophy</span>
-              <h1 className="font-headline text-5xl md:text-7xl leading-none">Objects <br /> With Stories</h1>
-              <p className="text-muted-foreground text-xl leading-relaxed">
-                Nomadstyle was born from a singular passion: the discovery of the unrepeatable. We are more than an e-commerce platform; we are a curated journey through human creativity.
-              </p>
-              <p className="text-muted-foreground leading-relaxed">
-                We believe that in a world of mass production, there is an essential need for objects that bear the mark of the hand—pieces that tell us who we are and where we've been.
-              </p>
+            <div className="flex flex-col gap-12">
+              <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors">
+                <ArrowLeft className="h-3 w-3" /> Back to Home
+              </Link>
+              <div className="space-y-8">
+                <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold block">Our Philosophy</span>
+                <h1 className="font-headline text-5xl md:text-7xl leading-none">Objects <br /> With Stories</h1>
+                <p className="text-muted-foreground text-xl leading-relaxed">
+                  Nomadstyle was born from a singular passion: the discovery of the unrepeatable. We are more than an e-commerce platform; we are a curated journey through human creativity.
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  We believe that in a world of mass production, there is an essential need for objects that bear the mark of the hand—pieces that tell us who we are and where we've been.
+                </p>
+              </div>
             </div>
             <div className="relative aspect-square overflow-hidden bg-muted">
               <Image 

@@ -11,12 +11,14 @@ export default function JournalPage() {
     <div className="min-h-screen pb-24 pt-12">
       <div className="container mx-auto px-4 md:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-24 gap-12">
-          <div className="space-y-4 max-w-2xl">
-            <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors mb-4">
+          <div className="flex flex-col gap-8 max-w-2xl">
+            <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors">
               <ArrowLeft className="h-3 w-3" /> Back to Discoveries
             </Link>
-            <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold">The Journal</span>
-            <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl leading-none">Artisan Stories</h1>
+            <div className="space-y-4">
+              <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold block">The Journal</span>
+              <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl leading-none">Artisan Stories</h1>
+            </div>
           </div>
           <p className="text-muted-foreground text-lg leading-relaxed max-w-sm border-l border-accent/20 pl-8">
             An editorial exploration of global craftsmanship, ancient traditions, and the cultural landscapes that shape our unique finds.

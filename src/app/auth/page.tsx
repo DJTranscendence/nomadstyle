@@ -121,7 +121,7 @@ export default function AuthPage() {
 
         toast({
           title: "Account Created",
-          description: `Welcome to NOMADSTYLE, ${values.firstName}.`,
+          description: `Welcome to Nomadstyle, ${values.firstName}.`,
         });
         router.push('/');
       })
@@ -138,12 +138,12 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors mb-12">
-        <ArrowLeft className="h-3 w-3" /> Back to NOMADSTYLE
+        <ArrowLeft className="h-3 w-3" /> Back to Nomadstyle
       </Link>
 
       <Card className="w-full max-w-md rounded-none border-none shadow-none bg-transparent">
         <CardHeader className="text-center space-y-4 px-0 pb-12">
-          <CardTitle className="font-headline text-5xl md:text-6xl uppercase tracking-tighter">NOMADSTYLE</CardTitle>
+          <CardTitle className="font-headline text-5xl md:text-6xl tracking-tighter">Nomadstyle</CardTitle>
           <CardDescription className="uppercase tracking-[0.3em] text-[10px] text-accent font-bold">
             Objects With Stories
           </CardDescription>

@@ -15,13 +15,13 @@ export const Footer = () => {
               <div className="relative w-8 h-8 flex-shrink-0">
                 <Image 
                   src="https://firebasestorage.googleapis.com/v0/b/studio-7133648095-40801.firebasestorage.app/o/Nomadstyle%20Logo.png?alt=media&token=52e0ce25-0c35-4830-a26d-685536fe59f0"
-                  alt="NOMADSTYLE Logo"
+                  alt="Nomadstyle Logo"
                   width={32}
                   height={32}
                   className="object-contain brightness-0 invert"
                 />
               </div>
-              <span className="font-headline text-3xl tracking-tighter text-background uppercase">NOMADSTYLE</span>
+              <span className="font-headline text-3xl tracking-tighter text-background">Nomadstyle</span>
             </Link>
             <p className="text-muted-foreground text-sm max-w-xs leading-relaxed">
               A curated collection of handmade objects and rare finds discovered across the world. Each piece carries a story, cultural origin, and sense of discovery.
@@ -77,7 +77,7 @@ export const Footer = () => {
 
         <div className="border-t border-background/10 pt-12 flex flex-col md:flex-row justify-between items-center gap-6">
           <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-            © {new Date().getFullYear()} NOMADSTYLE. Objects With Stories.
+            © {new Date().getFullYear()} Nomadstyle. Objects With Stories.
           </p>
           <div className="flex items-center gap-4 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
              <Link href="#" className="hover:text-background">Privacy Policy</Link>

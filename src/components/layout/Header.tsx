@@ -24,6 +24,7 @@ export const Header = () => {
   const { totalItems } = useCart();
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navLinks = [
     { name: 'Home', href: '/' },
@@ -41,6 +42,7 @@ export const Header = () => {
         title: "Signed Out",
         description: "Until your next discovery.",
       });
+      setIsMobileMenuOpen(false);
     });
   };
 
@@ -143,7 +145,7 @@ export const Header = () => {
               )
             )}
 
-            <Sheet>
+            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="lg:hidden text-foreground hover:bg-transparent hover:text-accent">
                   <Menu className="h-6 w-6" />
@@ -156,6 +158,7 @@ export const Header = () => {
                     <Link
                       key={link.href}
                       href={link.href}
+                      onClick={() => setIsMobileMenuOpen(false)}
                       className="text-xl font-headline text-foreground hover:text-accent transition-colors border-b border-border/20 pb-2 flex items-center gap-3"
                     >
                       {link.name === 'Home' && <Home className="h-5 w-5 text-accent" />}
@@ -165,16 +168,43 @@ export const Header = () => {
                   <div className="mt-8 flex flex-col gap-4">
                     {user ? (
                       <>
-                        <Link href="/admin/create" className="text-sm uppercase tracking-widest text-accent font-bold flex items-center gap-2">
+                        <Link 
+                          href="/admin/create" 
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="text-sm uppercase tracking-widest text-accent font-bold flex items-center gap-2"
+                        >
                           <PlusCircle className="h-3 w-3" /> Create Listing
                         </Link>
-                        <Link href="/profile" className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">My Profile</Link>
-                        <button onClick={handleSignOut} className="text-left text-sm uppercase tracking-widest text-accent hover:text-accent/80 transition-colors">Sign Out</button>
+                        <Link 
+                          href="/profile" 
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          My Profile
+                        </Link>
+                        <button 
+                          onClick={handleSignOut} 
+                          className="text-left text-sm uppercase tracking-widest text-accent hover:text-accent/80 transition-colors"
+                        >
+                          Sign Out
+                        </button>
                       </>
                     ) : (
-                      <Link href="/auth" className="text-sm uppercase tracking-widest text-primary font-bold hover:text-accent transition-colors">Sign In / Join</Link>
+                      <Link 
+                        href="/auth" 
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="text-sm uppercase tracking-widest text-primary font-bold hover:text-accent transition-colors"
+                      >
+                        Sign In / Join
+                      </Link>
                     )}
-                    <Link href="/about" className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
+                    <Link 
+                      href="/about" 
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      About Us
+                    </Link>
                   </div>
                 </div>
               </SheetContent>

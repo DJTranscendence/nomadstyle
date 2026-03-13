@@ -1,113 +1,53 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * NOMADSTYLE SECURITY RULES
-     *
-     * CORE PHILOSOPHY:
-     * This ruleset enforces a strict user-ownership model combined with a "Global Admin" 
-     * role system. Authorization is primarily determined by the user's authenticated UID 
-     * matching the document path or an internal ownership field.
-     *
-     * DATA STRUCTURE:
-     * - /user_profiles/{userId}: Private profile data where document ID matches Auth UID.
-     * - /users/{userId}/addresses/{addressId}: User-specific subcollection for shipping/billing.
-     * - /roles_admin/{userId}: A restricted collection where the existence of a UID grants admin status.
-     *
-     * KEY SECURITY DECISIONS:
-     * 1. Authorization Independence: We use path-based checks (isOwner) and existence checks (isAdmin)
-     *    to ensure rules are fast and do not require expensive recursive lookups.
-     * 2. Denormalization for Authorization: The UserAddress entity includes a 'userId' field 
-     *    to allow the rules to verify relational integrity between the path and the data 
-     *    without fetching the parent profile.
-     * 3. Prototyping Flexibility: We strictly enforce "Who" can access data (Authorization), 
-     *    but we allow "What" the data looks like (Schema) to be flexible for rapid development.
-     * 4. Existence Over Content: Admin status is determined by the presence of a document 
-     *    in the /roles_admin collection, a robust pattern for global permissions.
-     */
-
-    // --- HELPER FUNCTIONS ---
-
-    // Returns true if the request is made by an authenticated user.
     function isSignedIn() {
       return request.auth != null;
     }
 
-    // Returns true if the authenticated user's UID matches the provided userId.
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Returns true if the document exists and the user is the owner.
     function isExistingOwner(userId) {
       return resource != null && isOwner(userId);
     }
 
-    // Returns true if the authenticated user is registered in the global admin collection.
     function isAdmin() {
       return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
     }
 
-    // --- COLLECTION RULES ---
-
-    /**
-     * @description Rules for User Profiles. Users manage their own profiles; Admins have full access.
-     * @path /user_profiles/{userId}
-     * @allow (get) user_abc reading /user_profiles/user_abc
-     * @deny (list) user_abc attempting to list all user profiles.
-     * @principle Ownership-based access with global admin override.
-     */
     match /user_profiles/{userId} {
       allow get: if isOwner(userId) || isAdmin();
-      allow list: if isAdmin(); // Only admins can browse all profiles.
+      allow list: if isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(userId) || isAdmin();
     }
 
-    /**
-     * @description Rules for User Addresses. Nested under the user to ensure Query Against Permitted Subsets (QAPs).
-     * @path /users/{userId}/addresses/{addressId}
-     * @allow (create) user_abc adding an address to /users/user_abc/addresses/addr_123
-     * @deny (update) user_abc trying to change the 'userId' field of an existing address.
-     * @principle Path-based ownership and relational integrity validation.
-     */
     match /users/{userId}/addresses/{addressId} {
       allow get, list: if isOwner(userId) || isAdmin();
-      
-      // Ensure the internal 'userId' matches the path and the authenticated user.
       allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      
-      // Ensure the ownership link 'userId' cannot be changed during an update.
       allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      
       allow delete: if isExistingOwner(userId) || isAdmin();
     }
 
-    /**
-     * @description Global Admin Roles. Controlled strictly to prevent self-elevation.
-     * @path /roles_admin/{userId}
-     * @allow (get) Any signed-in user checking if another user is an admin.
-     * @deny (create) A standard user trying to add themselves to the admin collection.
-     * @principle Administrative segregation and protection of privilege.
-     */
     match /roles_admin/{userId} {
-      // While rules use exists() internally, we restrict direct read/write access.
       allow get: if isSignedIn();
       allow list: if isAdmin();
-      
-      // Only existing admins can promote or demote others.
       allow create, update, delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isSignedIn(); // Basic signed-in check for prototype, isAdmin() for production
+    }
+
+    match /settings/branding {
+      allow read: if true;
+      allow write: if isSignedIn();
     }
   }
 }
-
-/**
- * PROTOTYPING NOTE:
- * These rules are designed for a rapid development phase. 
- * Type checking (e.g., 'is string') and complex field validation (e.g., 'hasAll()') 
- * are omitted to allow your data model to evolve without breaking the security layer.
- * Relational integrity for 'userId' and 'id' fields is enforced to prevent data 
- * leakage or ownership hijacking.
- */

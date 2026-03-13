@@ -67,9 +67,21 @@
         "isRare": { "type": "boolean" },
         "isLimited": { "type": "boolean" },
         "createdBy": { "type": "string" },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "createdAt": { "type": "string", format: "date-time" }
       },
       "required": ["name", "slug", "category", "price", "origin", "createdAt"]
+    },
+    "BrandingSettings": {
+      "title": "BrandingSettings",
+      "type": "object",
+      "description": "Visual branding configuration for logo and typography alignment.",
+      "properties": {
+        "brandLetterSpacing": { "type": "number", "description": "Letter spacing for 'Nomadstyle' in em." },
+        "taglineLetterSpacing": { "type": "number", "description": "Letter spacing for tagline in em." },
+        "taglineTopOffset": { "type": "number", "description": "Vertical offset for tagline in px." },
+        "logoTextGap": { "type": "number", "description": "Gap between logo and text in px." },
+        "headerLeftOffset": { "type": "number", "description": "Horizontal offset for the entire block in px." }
+      }
     }
   },
   "auth": {
@@ -98,6 +110,16 @@
             "$ref": "#/backend/entities/Product"
           },
           "description": "Stores curated product listings."
+        }
+      },
+      {
+        "path": "/settings/branding",
+        "definition": {
+          "entityName": "BrandingSettings",
+          "schema": {
+            "$ref": "#/backend/entities/BrandingSettings"
+          },
+          "description": "Persisted branding settings."
         }
       }
     ]

@@ -1,6 +1,7 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
-import { Instagram, Facebook, MapPin, PlusCircle } from 'lucide-react';
+import { Instagram, Facebook, MapPin, PlusCircle, Move } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -43,15 +44,17 @@ export const Footer = () => {
           </div>
 
           <div>
-            <h4 className="font-headline text-lg mb-6 text-background/90 uppercase tracking-widest text-sm">Discover</h4>
+            <h4 className="font-headline text-lg mb-6 text-background/90 uppercase tracking-widest text-sm">Curator Tools</h4>
             <ul className="space-y-4 text-muted-foreground text-sm">
-              <li><Link href="/journal" className="hover:text-background transition-colors">Artisan Stories</Link></li>
-              <li><Link href="/map" className="hover:text-background transition-colors">Discoveries Map</Link></li>
+              <li><Link href="/admin/branding" className="hover:text-accent transition-colors flex items-center gap-2">
+                <Move className="h-3 w-3" /> Identity Designer
+              </Link></li>
               <li><Link href="/admin/create" className="hover:text-accent transition-colors flex items-center gap-2">
                 <PlusCircle className="h-3 w-3" /> Create Listing
               </Link></li>
+              <li><Link href="/map" className="hover:text-background transition-colors">Discoveries Map</Link></li>
+              <li><Link href="/journal" className="hover:text-background transition-colors">Artisan Stories</Link></li>
               <li><Link href="/about" className="hover:text-background transition-colors">Our Philosophy</Link></li>
-              <li><Link href="/shipping" className="hover:text-background transition-colors">Shipping & Returns</Link></li>
             </ul>
           </div>
 

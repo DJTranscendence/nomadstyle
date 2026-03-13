@@ -1,14 +1,16 @@
+
 "use client";
 
 import Link from 'next/link';
 import { useState } from 'react';
 import Image from 'next/image';
-import { ShoppingBag, Search, Menu, X, Globe, Home, User as UserIcon, LogOut, PlusCircle } from 'lucide-react';
+import { ShoppingBag, Search, Menu, X, Home, User as UserIcon, LogOut, PlusCircle, Move } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { useUser, useAuth } from '@/firebase';
+import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
 import { 
   DropdownMenu, 
   DropdownMenuContent, 
@@ -24,7 +26,26 @@ export const Header = () => {
   const { totalItems } = useCart();
   const { user, isUserLoading } = useUser();
   const auth = useAuth();
+  const firestore = useFirestore();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Real-time branding settings
+  const brandingRef = useMemoFirebase(() => doc(firestore, 'settings', 'branding'), [firestore]);
+  const { data: branding } = useDoc(brandingRef);
+
+  const brandStyle = {
+    letterSpacing: branding?.brandLetterSpacing !== undefined ? `${branding.brandLetterSpacing}em` : '-0.02em',
+  };
+
+  const taglineStyle = {
+    letterSpacing: branding?.taglineLetterSpacing !== undefined ? `${branding.taglineLetterSpacing}em` : '0.55em',
+    marginTop: branding?.taglineTopOffset !== undefined ? `${branding.taglineTopOffset}px` : '-4px',
+  };
+
+  const logoContainerStyle = {
+    transform: branding?.headerLeftOffset !== undefined ? `translateX(${branding.headerLeftOffset}px)` : 'translateX(-80px)',
+    gap: branding?.logoTextGap !== undefined ? `${branding.logoTextGap}px` : '6px',
+  };
 
   const navLinks = [
     { name: 'Home', href: '/', icon: Home },
@@ -65,7 +86,7 @@ export const Header = () => {
         </div>
 
         <div className="flex-shrink-0">
-          <Link href="/" className="flex items-center gap-1.5 group relative lg:-left-20 transition-all duration-300">
+          <Link href="/" className="flex items-center group relative transition-all duration-300" style={logoContainerStyle}>
             <div className="relative w-10 h-10 flex-shrink-0">
               <Image 
                 src="https://firebasestorage.googleapis.com/v0/b/studio-7133648095-40801.firebasestorage.app/o/Nomadstyle%20Logo.png?alt=media&token=52e0ce25-0c35-4830-a26d-685536fe59f0"
@@ -77,8 +98,18 @@ export const Header = () => {
               />
             </div>
             <div className="flex flex-col items-start">
-              <span className="font-headline text-3xl tracking-tighter text-primary">Nomadstyle</span>
-              <span className="text-[10px] uppercase tracking-[0.55em] text-muted-foreground -mt-1 leading-none">Objects With Stories</span>
+              <span 
+                className="font-headline text-3xl tracking-tighter text-primary leading-none"
+                style={brandStyle}
+              >
+                Nomadstyle
+              </span>
+              <span 
+                className="text-[10px] uppercase text-muted-foreground leading-none"
+                style={taglineStyle}
+              >
+                Objects With Stories
+              </span>
             </div>
           </Link>
         </div>
@@ -135,6 +166,11 @@ export const Header = () => {
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer">
+                      <Link href="/admin/branding" className="flex items-center gap-2">
+                        <Move className="h-3 w-3" /> Brand Identity Tool
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer">
                       <Link href="/profile">Profile Settings</Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator className="bg-border/30" />
@@ -176,6 +212,15 @@ export const Header = () => {
                     </Link>
                   ))}
                   <div className="mt-8 flex flex-col gap-4">
+                    {user && (
+                      <Link 
+                        href="/admin/branding" 
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="text-sm uppercase tracking-widest text-accent font-bold flex items-center gap-2"
+                      >
+                        <Move className="h-3 w-3" /> Identity Designer
+                      </Link>
+                    )}
                     {user ? (
                       <>
                         <Link 

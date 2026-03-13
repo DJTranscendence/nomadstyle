@@ -2,19 +2,20 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useFirestore, useDoc, useUser, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Loader2, Save, RotateCcw, ArrowLeft, Move } from 'lucide-react';
+import { Loader2, Save, RotateCcw, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
 const DEFAULT_BRANDING = {
   brandLetterSpacing: -0.02,
+  brandTopOffset: 0,
   taglineLetterSpacing: 0.55,
   taglineTopOffset: -4,
   logoTextGap: 6,
@@ -81,9 +82,7 @@ export default function BrandingEditorPage() {
               </CardHeader>
               <CardContent className="space-y-8">
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <Label className="uppercase tracking-widest text-[10px] font-bold">Brand Kerning ({settings.brandLetterSpacing}em)</Label>
-                  </div>
+                  <Label className="uppercase tracking-widest text-[10px] font-bold">Brand Name Kerning ({settings.brandLetterSpacing}em)</Label>
                   <Slider 
                     value={[settings.brandLetterSpacing]} 
                     min={-0.1} max={0.5} step={0.01}
@@ -92,9 +91,16 @@ export default function BrandingEditorPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <Label className="uppercase tracking-widest text-[10px] font-bold">Tagline Kerning ({settings.taglineLetterSpacing}em)</Label>
-                  </div>
+                  <Label className="uppercase tracking-widest text-[10px] font-bold">Brand Name Vertical Offset ({settings.brandTopOffset}px)</Label>
+                  <Slider 
+                    value={[settings.brandTopOffset]} 
+                    min={-40} max={40} step={1}
+                    onValueChange={([val]) => setBrSettings(s => ({ ...s, brandTopOffset: val }))}
+                  />
+                </div>
+
+                <div className="space-y-4">
+                  <Label className="uppercase tracking-widest text-[10px] font-bold">Tagline Kerning ({settings.taglineLetterSpacing}em)</Label>
                   <Slider 
                     value={[settings.taglineLetterSpacing]} 
                     min={0} max={1} step={0.01}
@@ -103,9 +109,7 @@ export default function BrandingEditorPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <Label className="uppercase tracking-widest text-[10px] font-bold">Tagline Offset ({settings.taglineTopOffset}px)</Label>
-                  </div>
+                  <Label className="uppercase tracking-widest text-[10px] font-bold">Tagline Vertical Offset ({settings.taglineTopOffset}px)</Label>
                   <Slider 
                     value={[settings.taglineTopOffset]} 
                     min={-20} max={20} step={1}
@@ -122,9 +126,7 @@ export default function BrandingEditorPage() {
               </CardHeader>
               <CardContent className="space-y-8">
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <Label className="uppercase tracking-widest text-[10px] font-bold">Logo-to-Text Gap ({settings.logoTextGap}px)</Label>
-                  </div>
+                  <Label className="uppercase tracking-widest text-[10px] font-bold">Logo-to-Text Gap ({settings.logoTextGap}px)</Label>
                   <Slider 
                     value={[settings.logoTextGap]} 
                     min={0} max={40} step={1}
@@ -133,9 +135,7 @@ export default function BrandingEditorPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <Label className="uppercase tracking-widest text-[10px] font-bold">Header Left Offset ({settings.headerLeftOffset}px)</Label>
-                  </div>
+                  <Label className="uppercase tracking-widest text-[10px] font-bold">Header Left Offset ({settings.headerLeftOffset}px)</Label>
                   <Slider 
                     value={[settings.headerLeftOffset]} 
                     min={-200} max={0} step={1}
@@ -144,9 +144,7 @@ export default function BrandingEditorPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="flex justify-between items-center">
-                    <Label className="uppercase tracking-widest text-[10px] font-bold">Header Top Offset ({settings.headerTopOffset}px)</Label>
-                  </div>
+                  <Label className="uppercase tracking-widest text-[10px] font-bold">Header Top Offset ({settings.headerTopOffset}px)</Label>
                   <Slider 
                     value={[settings.headerTopOffset]} 
                     min={-40} max={40} step={1}
@@ -177,7 +175,10 @@ export default function BrandingEditorPage() {
                   <div className="flex flex-col items-start">
                     <span 
                       className="font-headline text-3xl tracking-tighter text-primary leading-none"
-                      style={{ letterSpacing: `${settings.brandLetterSpacing}em` }}
+                      style={{ 
+                        letterSpacing: `${settings.brandLetterSpacing}em`,
+                        marginTop: `${settings.brandTopOffset}px`
+                      }}
                     >
                       Nomadstyle
                     </span>

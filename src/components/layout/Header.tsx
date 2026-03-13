@@ -35,6 +35,7 @@ export const Header = () => {
 
   const brandStyle = {
     letterSpacing: branding?.brandLetterSpacing !== undefined ? `${branding.brandLetterSpacing}em` : '-0.02em',
+    marginTop: branding?.brandTopOffset !== undefined ? `${branding.brandTopOffset}px` : '0px',
   };
 
   const taglineStyle = {

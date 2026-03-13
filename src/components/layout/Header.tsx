@@ -2,14 +2,27 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ShoppingBag, Search, Menu, X, Globe, Home } from 'lucide-react';
+import { ShoppingBag, Search, Menu, X, Globe, Home, User as UserIcon, LogOut } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuLabel, 
+  DropdownMenuSeparator, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { toast } from '@/hooks/use-toast';
 
 export const Header = () => {
   const { totalItems } = useCart();
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
 
   const navLinks = [
     { name: 'Home', href: '/' },
@@ -20,6 +33,15 @@ export const Header = () => {
     { name: 'Artisan Stories', href: '/journal' },
     { name: 'Discoveries Map', href: '/map' },
   ];
+
+  const handleSignOut = () => {
+    signOut(auth).then(() => {
+      toast({
+        title: "Signed Out",
+        description: "Until your next discovery.",
+      });
+    });
+  };
 
   return (
     <header className="sticky top-0 z-50 w-full bg-background/80 backdrop-blur-md border-b border-border/50">
@@ -65,6 +87,7 @@ export const Header = () => {
             <Button variant="ghost" size="icon" className="text-foreground hover:bg-transparent hover:text-accent">
               <Search className="h-5 w-5" />
             </Button>
+            
             <Link href="/cart">
               <Button variant="ghost" size="icon" className="relative text-foreground hover:bg-transparent hover:text-accent">
                 <ShoppingBag className="h-5 w-5" />
@@ -75,6 +98,48 @@ export const Header = () => {
                 )}
               </Button>
             </Link>
+
+            {!isUserLoading && (
+              user ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0">
+                      <Avatar className="h-10 w-10 rounded-none border border-border/50">
+                        <AvatarFallback className="bg-primary/5 text-primary text-xs font-bold uppercase">
+                          {user.email?.charAt(0) || <UserIcon className="h-4 w-4" />}
+                        </AvatarFallback>
+                      </Avatar>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56 rounded-none border-border" align="end" forceMount>
+                    <DropdownMenuLabel className="font-headline text-lg italic">
+                      My Discovery
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator className="bg-border/30" />
+                    <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer">
+                      <Link href="/profile">Profile Settings</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild className="uppercase tracking-widest text-[10px] font-bold cursor-pointer">
+                      <Link href="/orders">Order History</Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator className="bg-border/30" />
+                    <DropdownMenuItem 
+                      onClick={handleSignOut}
+                      className="uppercase tracking-widest text-[10px] font-bold text-accent cursor-pointer flex items-center gap-2"
+                    >
+                      <LogOut className="h-3 w-3" /> Sign Out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <Link href="/auth">
+                  <Button variant="ghost" size="icon" className="text-foreground hover:bg-transparent hover:text-accent">
+                    <UserIcon className="h-5 w-5" />
+                  </Button>
+                </Link>
+              )
+            )}
+
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="lg:hidden text-foreground hover:bg-transparent hover:text-accent">
@@ -95,8 +160,15 @@ export const Header = () => {
                     </Link>
                   ))}
                   <div className="mt-8 flex flex-col gap-4">
+                    {user ? (
+                      <>
+                        <Link href="/profile" className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">My Profile</Link>
+                        <button onClick={handleSignOut} className="text-left text-sm uppercase tracking-widest text-accent hover:text-accent/80 transition-colors">Sign Out</button>
+                      </>
+                    ) : (
+                      <Link href="/auth" className="text-sm uppercase tracking-widest text-primary font-bold hover:text-accent transition-colors">Sign In / Join</Link>
+                    )}
                     <Link href="/about" className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
-                    <Link href="/contact" className="text-sm uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
                     <div className="flex items-center gap-2 mt-4 text-xs tracking-widest uppercase text-muted-foreground">
                        <Globe className="h-3 w-3" />
                        USD ($)

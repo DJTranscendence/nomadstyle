@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useParams } from 'next/navigation';
@@ -60,24 +61,67 @@ export default function ProductPage() {
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start mb-32">
-          <div className="space-y-8">
-            <div className="relative aspect-[4/5] bg-muted overflow-hidden group">
-              <Image
-                src={product.image}
-                alt={product.name}
-                fill
-                className="object-cover transition-transform duration-1000 group-hover:scale-105"
-                priority
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="relative aspect-[4/5] bg-muted overflow-hidden">
-                <Image src={product.image} alt={product.name} fill className="object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-500" />
+          <div className="space-y-12">
+            <div className="space-y-8">
+              <div className="relative aspect-[4/5] bg-muted overflow-hidden group">
+                <Image
+                  src={product.image}
+                  alt={product.name}
+                  fill
+                  className="object-cover transition-transform duration-1000 group-hover:scale-105"
+                  priority
+                />
               </div>
-              <div className="relative aspect-[4/5] bg-muted overflow-hidden">
-                <Image src={`https://picsum.photos/seed/detail${product.id}/800/1000`} alt="Detail view" fill className="object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-500" />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="relative aspect-[4/5] bg-muted overflow-hidden">
+                  <Image src={product.image} alt={product.name} fill className="object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-500" />
+                </div>
+                <div className="relative aspect-[4/5] bg-muted overflow-hidden">
+                  <Image src={`https://picsum.photos/seed/detail${product.id}/800/1000`} alt="Detail view" fill className="object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-500" />
+                </div>
               </div>
             </div>
+
+            {/* Small Batch Alternatives Section */}
+            <section className="bg-secondary/20 p-8 space-y-8 border-l-4 border-accent">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-accent">
+                  <AlertCircle className="h-5 w-5" />
+                  <span className="text-[10px] uppercase tracking-[0.2em] font-bold">Authentic Small-Batch Notice</span>
+                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground italic">
+                  "In case this item is not available (as these are made in small batches) would you be interested in receiving any of the items below instead?"
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4">
+                {alternatives.map((alt) => (
+                  <div key={alt.id} className="space-y-2">
+                    <Link href={`/product/${alt.slug}`} className="block relative aspect-[4/5] overflow-hidden bg-muted group">
+                      <Image 
+                        src={alt.image} 
+                        alt={alt.name} 
+                        fill 
+                        className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                    </Link>
+                    <div className="space-y-0.5">
+                      <h4 className="font-headline text-xs truncate">{alt.name}</h4>
+                      <p className="text-[10px] text-muted-foreground">${alt.price}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex gap-4 pt-2">
+                <Button className="flex-1 rounded-none h-10 bg-primary hover:bg-accent text-xs uppercase tracking-widest font-bold">
+                  Yes
+                </Button>
+                <Button variant="outline" className="flex-1 rounded-none h-10 border-muted-foreground/30 text-xs uppercase tracking-widest font-bold hover:bg-background">
+                  No
+                </Button>
+              </div>
+            </section>
           </div>
 
           <div className="space-y-12 sticky top-28">
@@ -206,33 +250,8 @@ export default function ProductPage() {
           </div>
         </div>
 
-        {/* Recommendation Engine Section */}
+        {/* Bottom Recommendation Grid (Full Width) */}
         <section className="space-y-16 py-24 border-t border-border/50">
-          <div className="bg-secondary/20 p-10 md:p-16 space-y-10 border-l-4 border-accent">
-            <div className="flex flex-col md:flex-row items-start gap-8">
-              <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
-                <AlertCircle className="h-8 w-8" />
-              </div>
-              <div className="space-y-6">
-                <div className="space-y-2">
-                  <span className="text-[10px] uppercase tracking-[0.3em] text-accent font-bold">Provenance Note</span>
-                  <h2 className="font-headline text-3xl md:text-4xl text-primary">Authentic Small-Batch Production</h2>
-                </div>
-                <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl italic">
-                  "As these are handmade and made in small batches subject to availability of the materials, this product may not be available. If it is not, would you rather cancel the order (and be charged nothing) or would you accept one of these alternatives?"
-                </p>
-                <div className="flex flex-wrap gap-4 pt-4">
-                  <Button variant="outline" className="rounded-none h-12 px-8 uppercase tracking-widest text-xs font-bold border-muted-foreground/30 hover:border-accent hover:text-accent transition-all">
-                    Cancel if unavailable
-                  </Button>
-                  <Button className="rounded-none h-12 px-8 bg-primary hover:bg-accent transition-all uppercase tracking-widest text-xs font-bold">
-                    Continue with discovery
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="space-y-12">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border/50 pb-8">
               <div className="space-y-2">

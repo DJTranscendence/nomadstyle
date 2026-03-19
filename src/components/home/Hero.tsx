@@ -35,7 +35,7 @@ export const Hero = () => {
         </div>
       </div>
 
-      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+      <div className="absolute bottom-9 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
          <span className="text-[10px] uppercase tracking-[0.4em] text-white/60">Scroll to Explore</span>
          <div className="w-px h-12 bg-white/30" />
       </div>

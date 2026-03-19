@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from 'next/navigation';
-import { PRODUCTS } from '@/lib/data';
+import { PRODUCTS, ARTISANS } from '@/lib/data';
 import Image from 'next/image';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,8 @@ import {
   Plus, 
   Truck, 
   ShieldCheck, 
-  RefreshCw 
+  RefreshCw,
+  User
 } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -27,6 +28,8 @@ import { toast } from '@/hooks/use-toast';
 export default function ProductPage() {
   const { slug } = useParams();
   const product = PRODUCTS.find((p) => p.slug === slug);
+  const artisan = product?.artisanId ? ARTISANS.find(a => a.id === product.artisanId) : null;
+  
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
 
@@ -72,11 +75,22 @@ export default function ProductPage() {
           {/* Content Section */}
           <div className="space-y-12 sticky top-28">
             <div className="space-y-6">
-              <div className="flex items-center gap-4 text-xs uppercase tracking-widest text-accent font-bold">
-                 <span>{product.category}</span>
-                 {product.stock < 10 && (
-                   <span className="text-destructive">Only {product.stock} available</span>
-                 )}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4 text-xs uppercase tracking-widest text-accent font-bold">
+                   <span>{product.category}</span>
+                   {product.stock < 10 && (
+                     <span className="text-destructive">Only {product.stock} available</span>
+                   )}
+                </div>
+                {artisan && (
+                  <Link 
+                    href={`/artisan/${artisan.id}`}
+                    className="flex items-center gap-2 text-[10px] uppercase tracking-widest font-bold text-muted-foreground hover:text-accent transition-colors"
+                  >
+                    <User className="h-3 w-3" />
+                    By {artisan.name}
+                  </Link>
+                )}
               </div>
               
               <div className="space-y-2">

@@ -12,8 +12,21 @@ export interface Product {
   headline: string;
   image: string;
   stock: number;
+  artisanId?: string;
   isRare?: boolean;
   isLimited?: boolean;
+}
+
+export interface Artisan {
+  id: string;
+  name: string;
+  role: string;
+  location: string;
+  bio: string;
+  heritage: string;
+  image: string;
+  specialty: string;
+  yearsOfCraft: number;
 }
 
 export interface BlogPost {
@@ -38,6 +51,31 @@ export const CATEGORIES = [
   'Limited Editions'
 ];
 
+export const ARTISANS: Artisan[] = [
+  {
+    id: 'artisan-1',
+    name: 'Rajesh Kumar',
+    role: 'Master Silversmith',
+    location: 'Pushkar, Rajasthan',
+    bio: 'Rajesh is a third-generation silversmith whose family has maintained a workshop in the winding alleys of Pushkar for over eighty years. He specializes in ancestral sand-casting techniques that are unique to the Thar region.',
+    heritage: 'The Kumar lineage traces its craft back to the royal courts of Rajputana, where they were commissioned to create ceremonial jewelry for the nobility.',
+    image: 'https://picsum.photos/seed/artisan_rajesh/800/1000',
+    specialty: 'Traditional Sand Casting & Hammered Silver',
+    yearsOfCraft: 35
+  },
+  {
+    id: 'artisan-2',
+    name: 'Fatima Zahra',
+    role: 'Leathersmith',
+    location: 'Fes, Morocco',
+    bio: 'Working from one of the oldest tanneries in Fes, Fatima combines traditional vegetable tanning with contemporary geometric weaving patterns.',
+    heritage: 'Fatima learned the art of leatherwork from her grandmother, who was one of the few women in her community to master the difficult art of natural pigment dyeing.',
+    image: 'https://picsum.photos/seed/artisan_fatima/800/1000',
+    specialty: 'Vegetable-Tanned Leather & Intricate Weaving',
+    yearsOfCraft: 22
+  }
+];
+
 export const PRODUCTS: Product[] = [
   {
     id: '1',
@@ -52,7 +90,8 @@ export const PRODUCTS: Product[] = [
     headline: 'Silversmithing of the Infinite Horizon',
     story: 'In the heart of the Thar Desert, the silversmiths of Pushkar have long translated the celestial movements into tangible beauty. This piece is a testament to that legacy, hand-casted using ancestral techniques where each ring bears the unique mark of the sand it was formed in.',
     image: 'https://picsum.photos/seed/ring1/800/1000',
-    stock: 12
+    stock: 12,
+    artisanId: 'artisan-1'
   },
   {
     id: '2',
@@ -68,7 +107,8 @@ export const PRODUCTS: Product[] = [
     story: 'Crafted in the ancient tanneries of Fes, this tote embodies the patience of Moroccan craftsmanship. The leather is treated only with natural plant dyes, resulting in a rich, earthy patina that matures beautifully over time, telling its own story of discovery.',
     image: 'https://picsum.photos/seed/bag1/800/1000',
     stock: 5,
-    isLimited: true
+    isLimited: true,
+    artisanId: 'artisan-2'
   },
   {
     id: '3',

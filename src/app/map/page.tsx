@@ -9,20 +9,20 @@ import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
-// Coordinate mapping for product origins
+// Coordinate mapping for product origins adjusted for the SVG map projection
 const ORIGIN_COORDS: Record<string, { top: string; left: string }> = {
-  "Pushkar, Rajasthan": { top: '55%', left: '72%' },
-  "Fes, Morocco": { top: '48%', left: '46%' },
-  "Varanasi, India": { top: '52%', left: '70%' },
-  "Kathmandu Valley, Nepal": { top: '50%', left: '73%' },
-  "Oaxaca, Mexico": { top: '52%', left: '26%' },
-  "Cusco, Peru": { top: '65%', left: '28%' },
+  "Pushkar, Rajasthan": { top: '52%', left: '71%' },
+  "Fes, Morocco": { top: '44%', left: '47%' },
+  "Varanasi, India": { top: '50%', left: '72%' },
+  "Kathmandu Valley, Nepal": { top: '48%', left: '74%' },
+  "Oaxaca, Mexico": { top: '54%', left: '22%' },
+  "Cusco, Peru": { top: '68%', left: '28%' },
 };
 
 export default function MapPage() {
   const [selectedLocation, setSelectedLocation] = useState<typeof PRODUCTS[0] | null>(null);
 
-  // Group products by coordinates to handle multiple items at the same origin if necessary
+  // Group products by coordinates
   const mapMarkers = useMemo(() => {
     return PRODUCTS.map(product => ({
       ...product,
@@ -44,15 +44,28 @@ export default function MapPage() {
       </div>
 
       {/* Interactive Map Canvas */}
-      <div className="flex-1 relative bg-[#121212] overflow-hidden border-y border-background/5 min-h-[600px]">
-        {/* Abstract Map Background */}
-        <div className="absolute inset-0 opacity-10 pointer-events-none">
-          <svg className="w-full h-full" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice">
-             {/* Abstract tectonic/migration lines */}
-             <path d="M0,250 Q250,150 500,250 T1000,250" stroke="white" strokeWidth="0.5" fill="none" className="opacity-20" />
-             <path d="M0,300 Q250,400 500,300 T1000,300" stroke="white" strokeWidth="0.5" fill="none" className="opacity-20" />
-             <path d="M100,100 L200,150 L400,120 L600,180 L800,140 L1000,200" stroke="white" strokeWidth="0.2" fill="none" />
-             <path d="M150,400 L300,350 L500,420 L700,380 L900,450" stroke="white" strokeWidth="0.2" fill="none" />
+      <div className="flex-1 relative bg-[#0a0a0a] overflow-hidden border-y border-background/5 min-h-[600px]">
+        {/* World Map SVG Background */}
+        <div className="absolute inset-0 opacity-20 pointer-events-none flex items-center justify-center p-12">
+          <svg 
+            className="w-full h-full max-w-6xl" 
+            viewBox="0 0 1000 500" 
+            fill="currentColor"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* Simplified World Map Paths */}
+            <path d="M180,140 L200,120 L240,110 L280,120 L320,100 L360,90 L400,100 L440,120 L480,110 L520,130 L560,120 L600,100 L640,110 L680,130 L720,120 L760,140 L800,160 L840,180 L880,200 L920,220 L940,260 L920,300 L880,320 L840,300 L800,320 L760,340 L720,360 L680,380 L640,400 L600,420 L560,400 L520,380 L480,360 L440,340 L400,320 L360,340 L320,360 L280,380 L240,400 L200,420 L160,400 L120,380 L80,360 L40,340 L20,300 L40,260 L80,240 L120,220 L160,200 Z" opacity="0.1" />
+            <path d="M250,150 Q280,100 350,120 T450,150 T550,120 T650,150 T750,120" stroke="white" strokeWidth="0.5" fill="none" className="opacity-10" />
+            {/* North America */}
+            <path d="M50,100 L150,100 L250,150 L280,250 L200,300 L100,280 L50,200 Z" />
+            {/* South America */}
+            <path d="M250,320 L350,350 L320,480 L280,480 L220,380 Z" />
+            {/* Africa */}
+            <path d="M450,200 L550,180 L600,250 L580,380 L500,420 L450,350 L420,250 Z" />
+            {/* Eurasia */}
+            <path d="M450,180 L600,80 L850,100 L950,250 L850,350 L700,320 L600,250 Z" />
+            {/* Australia */}
+            <path d="M800,380 L900,380 L920,450 L820,460 Z" />
           </svg>
         </div>
 

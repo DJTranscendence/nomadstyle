@@ -26,7 +26,7 @@ export const Hero = () => {
             Handmade jewellery, bags and rare finds created and discovered across the world.
           </p>
           <div className="pt-8">
-            <Link href="/category/rare-finds">
+            <Link href="/shop">
               <Button className="bg-white text-black hover:bg-accent hover:text-white transition-all duration-500 rounded-none h-14 px-12 text-sm uppercase tracking-[0.3em]">
                 Discover The Collection
               </Button>

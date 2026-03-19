@@ -72,6 +72,50 @@ export default function ProductPage() {
                   priority
                 />
               </div>
+              
+              {/* Small Batch Alternatives Section */}
+              <section className="bg-secondary/20 p-8 space-y-8 border-l-4 border-accent">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 text-accent">
+                    <AlertCircle className="h-5 w-5" />
+                    <span className="text-[10px] uppercase tracking-[0.2em] font-bold">Authentic Small-Batch Notice</span>
+                  </div>
+                  <p className="text-sm leading-relaxed text-muted-foreground italic">
+                    "In case this item is not available (as these are made in small batches) would you be interested in receiving any of the items below instead?"
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  {alternatives.map((alt) => (
+                    <div key={alt.id} className="space-y-2">
+                      <Link href={`/product/${alt.slug}`} className="block relative aspect-[4/5] overflow-hidden bg-muted group">
+                        <Image 
+                          src={alt.image} 
+                          alt={alt.name} 
+                          fill 
+                          className="object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                      </Link>
+                      <div className="space-y-0.5">
+                        <h4 className="font-headline text-[10px] uppercase leading-tight truncate">{alt.name}</h4>
+                        <p className="text-[10px] text-muted-foreground">${alt.price}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex gap-4 pt-2">
+                  <Button className="flex-1 rounded-none h-12 bg-primary hover:bg-accent text-xs uppercase tracking-widest font-bold">
+                    YES
+                  </Button>
+                  <Link href="/" className="flex-1">
+                    <Button variant="outline" className="w-full rounded-none h-12 border-muted-foreground/20 bg-background/50 text-xs uppercase tracking-widest font-bold hover:bg-background">
+                      NO
+                    </Button>
+                  </Link>
+                </div>
+              </section>
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative aspect-[4/5] bg-muted overflow-hidden">
                   <Image src={product.image} alt={product.name} fill className="object-cover opacity-60 grayscale hover:grayscale-0 transition-all duration-500" />
@@ -81,47 +125,6 @@ export default function ProductPage() {
                 </div>
               </div>
             </div>
-
-            {/* Small Batch Alternatives Section */}
-            <section className="bg-secondary/20 p-8 space-y-8 border-l-4 border-accent">
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 text-accent">
-                  <AlertCircle className="h-5 w-5" />
-                  <span className="text-[10px] uppercase tracking-[0.2em] font-bold">Authentic Small-Batch Notice</span>
-                </div>
-                <p className="text-sm leading-relaxed text-muted-foreground italic">
-                  "In case this item is not available (as these are made in small batches) would you be interested in receiving any of the items below instead?"
-                </p>
-              </div>
-
-              <div className="grid grid-cols-3 gap-4">
-                {alternatives.map((alt) => (
-                  <div key={alt.id} className="space-y-2">
-                    <Link href={`/product/${alt.slug}`} className="block relative aspect-[4/5] overflow-hidden bg-muted group">
-                      <Image 
-                        src={alt.image} 
-                        alt={alt.name} 
-                        fill 
-                        className="object-cover transition-transform duration-500 group-hover:scale-110"
-                      />
-                    </Link>
-                    <div className="space-y-0.5">
-                      <h4 className="font-headline text-xs truncate">{alt.name}</h4>
-                      <p className="text-[10px] text-muted-foreground">${alt.price}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex gap-4 pt-2">
-                <Button className="flex-1 rounded-none h-10 bg-primary hover:bg-accent text-xs uppercase tracking-widest font-bold">
-                  Yes
-                </Button>
-                <Button variant="outline" className="flex-1 rounded-none h-10 border-muted-foreground/30 text-xs uppercase tracking-widest font-bold hover:bg-background">
-                  No
-                </Button>
-              </div>
-            </section>
           </div>
 
           <div className="space-y-12 sticky top-28">

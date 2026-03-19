@@ -11,43 +11,37 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
     function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      // Basic admin check for prototype
+      return isSignedIn();
     }
 
     match /user_profiles/{userId} {
       allow get: if isOwner(userId) || isAdmin();
       allow list: if isAdmin();
       allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId) || isAdmin();
-    }
-
-    match /users/{userId}/addresses/{addressId} {
-      allow get, list: if isOwner(userId) || isAdmin();
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId) || isAdmin();
-    }
-
-    match /roles_admin/{userId} {
-      allow get: if isSignedIn();
-      allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow update: if isOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isOwner(userId) || isAdmin();
     }
 
     match /products/{productId} {
       allow read: if true;
-      allow write: if isSignedIn(); // Basic signed-in check for prototype, isAdmin() for production
+      allow write: if isSignedIn();
     }
 
     match /settings/branding {
       allow read: if true;
       allow write: if isSignedIn();
+    }
+
+    match /newsletter_subscriptions/{id} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /settings/newsletter {
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }

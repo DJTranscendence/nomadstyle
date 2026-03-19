@@ -1,9 +1,10 @@
+
 {
   "placeholderImages": [
     {
       "id": "hero-main",
       "description": "Cinematic travel shot of a desert landscape or artisan workshop",
-      "imageUrl": "https://picsum.photos/seed/nomad1/1920/1080",
+      "imageUrl": "https://images.unsplash.com/photo-1509316785289-025f54846b6a?q=80&w=2070&auto=format&fit=crop",
       "imageHint": "cinematic desert"
     },
     {
@@ -47,6 +48,12 @@
       "description": "Nomadstyle Brand Logo",
       "imageUrl": "https://firebasestorage.googleapis.com/v0/b/studio-7133648095-40801.firebasestorage.app/o/Nomadstyle%20Logo.png?alt=media&token=52e0ce25-0c35-4830-a26d-685536fe59f0",
       "imageHint": "brand logo"
+    },
+    {
+      "id": "world-map-high-res",
+      "description": "Full color topographical world map satellite view",
+      "imageUrl": "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?q=80&w=2400&auto=format&fit=crop",
+      "imageHint": "world map"
     }
   ]
 }

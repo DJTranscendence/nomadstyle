@@ -1,11 +1,11 @@
 "use client";
 
 import { useParams } from 'next/navigation';
-import { PRODUCTS, ARTISANS } from '@/lib/data';
+import { PRODUCTS, ARTISANS, Product } from '@/lib/data';
 import Image from 'next/image';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { 
   ArrowLeft, 
   MapPin, 
@@ -19,11 +19,14 @@ import {
   Truck, 
   ShieldCheck, 
   RefreshCw,
-  User
+  User,
+  AlertCircle,
+  ArrowRight
 } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { toast } from '@/hooks/use-toast';
+import { ProductCard } from '@/components/shared/ProductCard';
 
 export default function ProductPage() {
   const { slug } = useParams();
@@ -32,6 +35,22 @@ export default function ProductPage() {
   
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
+
+  // Recommendation logic: Find 3 similar products based on category
+  const alternatives = useMemo(() => {
+    if (!product) return [];
+    
+    // First, find products in the same category (excluding current)
+    let similar = PRODUCTS.filter(p => p.category === product.category && p.id !== product.id);
+    
+    // If we don't have 3, add products from other categories
+    if (similar.length < 3) {
+      const others = PRODUCTS.filter(p => p.category !== product.category && p.id !== product.id);
+      similar = [...similar, ...others];
+    }
+    
+    return similar.slice(0, 3);
+  }, [product]);
 
   if (!product) return <div>Product not found</div>;
 
@@ -50,7 +69,7 @@ export default function ProductPage() {
           <ArrowLeft className="h-3 w-3" /> Back to Discoveries
         </Link>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start mb-32">
           {/* Images Section */}
           <div className="space-y-8">
             <div className="relative aspect-[4/5] bg-muted overflow-hidden group">
@@ -198,6 +217,52 @@ export default function ProductPage() {
             </div>
           </div>
         </div>
+
+        {/* Recommendation Engine Section */}
+        <section className="space-y-16 py-24 border-t border-border/50">
+          <div className="bg-secondary/20 p-10 md:p-16 space-y-10 border-l-4 border-accent">
+            <div className="flex items-start gap-6">
+              <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
+                <AlertCircle className="h-6 w-6" />
+              </div>
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <span className="text-[10px] uppercase tracking-[0.3em] text-accent font-bold">Provenance Note</span>
+                  <h2 className="font-headline text-3xl md:text-4xl text-primary">Limited Small-Batch Production</h2>
+                </div>
+                <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl italic">
+                  "As these are handmade and made in small batches subject to availability of the materials, this product may not be available. If it is not, would you rather cancel the order (and be charged nothing) or would you accept one of these alternatives?"
+                </p>
+                <div className="flex flex-wrap gap-4 pt-4">
+                  <Button variant="outline" className="rounded-none h-12 px-8 uppercase tracking-widest text-xs font-bold border-muted-foreground/30 hover:border-accent hover:text-accent transition-all">
+                    Cancel if unavailable
+                  </Button>
+                  <Button className="rounded-none h-12 px-8 bg-primary hover:bg-accent transition-all uppercase tracking-widest text-xs font-bold">
+                    Continue with discovery
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-12">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-border/50 pb-8">
+              <div className="space-y-2">
+                <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold">Similar Discoveries</span>
+                <h2 className="font-headline text-4xl md:text-5xl">Curated Alternatives</h2>
+              </div>
+              <p className="text-muted-foreground max-w-xs text-sm italic">
+                Handpicked objects sharing similar cultural roots and material integrity.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+              {alternatives.map((alt) => (
+                <ProductCard key={alt.id} product={alt} />
+              ))}
+            </div>
+          </div>
+        </section>
       </div>
 
       {/* Structured Data for SEO */}

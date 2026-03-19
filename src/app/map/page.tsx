@@ -1,114 +1,156 @@
+
 "use client";
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { PRODUCTS } from '@/lib/data';
-import { MapPin, ArrowRight, X } from 'lucide-react';
+import { MapPin, ArrowRight, X, Globe } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
+// Coordinate mapping for product origins
+const ORIGIN_COORDS: Record<string, { top: string; left: string }> = {
+  "Pushkar, Rajasthan": { top: '55%', left: '72%' },
+  "Fes, Morocco": { top: '48%', left: '46%' },
+  "Varanasi, India": { top: '52%', left: '70%' },
+  "Kathmandu Valley, Nepal": { top: '50%', left: '73%' },
+  "Oaxaca, Mexico": { top: '52%', left: '26%' },
+  "Cusco, Peru": { top: '65%', left: '28%' },
+};
+
 export default function MapPage() {
   const [selectedLocation, setSelectedLocation] = useState<typeof PRODUCTS[0] | null>(null);
 
-  // Simple mock coordinates for display
-  const locations = [
-    { id: '1', top: '55%', left: '72%', product: PRODUCTS[0] }, // India
-    { id: '2', top: '48%', left: '46%', product: PRODUCTS[1] }, // Morocco
-    { id: '3', top: '52%', left: '70%', product: PRODUCTS[2] }, // Varanasi
-    { id: '4', top: '50%', left: '73%', product: PRODUCTS[3] }, // Nepal
-    { id: '5', top: '52%', left: '26%', product: PRODUCTS[4] }, // Mexico
-    { id: '6', top: '65%', left: '28%', product: PRODUCTS[5] }, // Peru
-  ];
+  // Group products by coordinates to handle multiple items at the same origin if necessary
+  const mapMarkers = useMemo(() => {
+    return PRODUCTS.map(product => ({
+      ...product,
+      coords: ORIGIN_COORDS[product.origin] || { top: '50%', left: '50%' }
+    }));
+  }, []);
 
   return (
     <div className="min-h-screen bg-foreground text-background flex flex-col">
-      <div className="container mx-auto px-4 md:px-8 pt-12 pb-8">
-        <div className="max-w-2xl">
+      {/* Editorial Header */}
+      <div className="container mx-auto px-4 md:px-8 pt-12 pb-12">
+        <div className="max-w-3xl space-y-6">
           <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold">The World of Nomadstyle</span>
-          <h1 className="font-headline text-4xl md:text-6xl lg:text-7xl mt-4">Discoveries Map</h1>
-          <p className="mt-6 text-background/60 text-lg leading-relaxed">
+          <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl leading-none">Discoveries Map</h1>
+          <p className="text-background/60 text-lg md:text-xl leading-relaxed max-w-2xl border-l border-accent/30 pl-8 italic">
             Every object we curate has a home. Trace the origins of our collection and explore the cultural landscapes where these traditions were born.
           </p>
         </div>
       </div>
 
-      <div className="flex-1 relative bg-[#1a1a1a] overflow-hidden border-y border-background/10">
-        {/* Simplified Map SVG for demonstration */}
-        <div className="absolute inset-0 opacity-20 pointer-events-none">
+      {/* Interactive Map Canvas */}
+      <div className="flex-1 relative bg-[#121212] overflow-hidden border-y border-background/5 min-h-[600px]">
+        {/* Abstract Map Background */}
+        <div className="absolute inset-0 opacity-10 pointer-events-none">
           <svg className="w-full h-full" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice">
-             <path d="M100,200 L150,220 L200,180 L300,250 L400,220 L500,280 L600,240 L700,200 L800,220 L900,180" stroke="white" strokeWidth="0.5" fill="none" />
-             <path d="M150,300 L250,350 L350,320 L450,400 L550,380 L650,420 L750,380 L850,400" stroke="white" strokeWidth="0.5" fill="none" />
+             {/* Abstract tectonic/migration lines */}
+             <path d="M0,250 Q250,150 500,250 T1000,250" stroke="white" strokeWidth="0.5" fill="none" className="opacity-20" />
+             <path d="M0,300 Q250,400 500,300 T1000,300" stroke="white" strokeWidth="0.5" fill="none" className="opacity-20" />
+             <path d="M100,100 L200,150 L400,120 L600,180 L800,140 L1000,200" stroke="white" strokeWidth="0.2" fill="none" />
+             <path d="M150,400 L300,350 L500,420 L700,380 L900,450" stroke="white" strokeWidth="0.2" fill="none" />
           </svg>
         </div>
 
-        {/* Map Markers */}
-        {locations.map((loc) => (
+        {/* Dynamic Map Markers */}
+        {mapMarkers.map((product) => (
           <button
-            key={loc.id}
-            className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-500 group ${selectedLocation?.id === loc.product.id ? 'scale-150' : 'hover:scale-125'}`}
-            style={{ top: loc.top, left: loc.left }}
-            onClick={() => setSelectedLocation(loc.product)}
+            key={product.id}
+            className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-700 group 
+              ${selectedLocation?.id === product.id ? 'scale-150' : 'hover:scale-125'}`}
+            style={{ top: product.coords.top, left: product.coords.left }}
+            onClick={() => setSelectedLocation(product)}
           >
             <div className="relative">
-              <div className={`w-3 h-3 rounded-full ${selectedLocation?.id === loc.product.id ? 'bg-accent scale-125' : 'bg-background/40 group-hover:bg-accent'} transition-colors`} />
-              <div className={`absolute inset-0 rounded-full animate-ping opacity-30 ${selectedLocation?.id === loc.product.id ? 'bg-accent' : 'bg-background'}`} />
+              <div className={`w-4 h-4 rounded-full border-2 border-background/20 transition-all duration-500
+                ${selectedLocation?.id === product.id ? 'bg-accent scale-110 shadow-[0_0_20px_rgba(255,0,0,0.5)]' : 'bg-background/30 group-hover:bg-accent'}`} 
+              />
+              <div className={`absolute inset-0 rounded-full animate-ping opacity-20 pointer-events-none
+                ${selectedLocation?.id === product.id ? 'bg-accent' : 'bg-background'}`} 
+              />
             </div>
-            <span className="absolute top-full mt-2 left-1/2 -translate-x-1/2 text-[10px] uppercase tracking-widest whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 px-2 py-1">
-              {loc.product.origin}
+            
+            {/* Tooltip Label */}
+            <span className={`absolute top-full mt-3 left-1/2 -translate-x-1/2 text-[9px] uppercase tracking-[0.2em] font-bold whitespace-nowrap px-3 py-1 bg-background text-foreground transition-all duration-300
+              ${selectedLocation?.id === product.id ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0'}`}>
+              {product.origin}
             </span>
           </button>
         ))}
 
-        {/* Info Panel */}
+        {/* Selected Discovery Detail Panel */}
         {selectedLocation && (
-          <div className="absolute bottom-8 left-4 right-4 md:left-auto md:right-8 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-20 w-full max-w-md animate-in fade-in slide-in-from-right-8 duration-500">
-            <Card className="bg-background text-foreground border-none rounded-none shadow-2xl relative overflow-hidden">
+          <div className="absolute bottom-8 left-4 right-4 md:left-auto md:right-12 md:top-1/2 md:-translate-y-1/2 z-20 w-full max-w-lg animate-in fade-in slide-in-from-right-12 duration-700">
+            <Card className="bg-background text-foreground border-none rounded-none shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)] relative overflow-hidden">
               <button 
                 onClick={() => setSelectedLocation(null)}
-                className="absolute top-4 right-4 z-10 bg-background/80 backdrop-blur hover:text-accent transition-colors p-1"
+                className="absolute top-6 right-6 z-20 bg-background/90 backdrop-blur-md hover:text-accent transition-all p-2 rounded-full border border-border/50"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
-              <div className="relative h-64">
-                <Image 
-                  src={selectedLocation.image} 
-                  alt={selectedLocation.name} 
-                  fill 
-                  className="object-cover"
-                />
-              </div>
-              <CardContent className="p-8 space-y-6">
-                <div className="space-y-1">
-                  <span className="text-[10px] uppercase tracking-widest text-accent font-bold">{selectedLocation.origin}</span>
-                  <h3 className="font-headline text-3xl">{selectedLocation.name}</h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2">
+                <div className="relative h-64 md:h-auto overflow-hidden">
+                  <Image 
+                    src={selectedLocation.image} 
+                    alt={selectedLocation.name} 
+                    fill 
+                    className="object-cover transition-transform duration-[2000ms] hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none md:hidden" />
                 </div>
-                <p className="text-muted-foreground line-clamp-3 leading-relaxed">
-                  {selectedLocation.story}
-                </p>
-                <Link href={`/product/${selectedLocation.slug}`}>
-                  <Button className="w-full h-12 rounded-none bg-primary hover:bg-accent transition-all uppercase tracking-widest text-xs font-bold mt-4">
-                    View Discovery <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </Link>
-              </CardContent>
+                
+                <CardContent className="p-8 md:p-10 space-y-6 bg-background">
+                  <div className="space-y-2">
+                    <span className="text-[10px] uppercase tracking-[0.3em] text-accent font-bold block">{selectedLocation.origin}</span>
+                    <h3 className="font-headline text-3xl md:text-4xl leading-tight">{selectedLocation.name}</h3>
+                  </div>
+                  
+                  <p className="text-muted-foreground text-sm leading-relaxed line-clamp-4 italic">
+                    "{selectedLocation.story}"
+                  </p>
+                  
+                  <div className="pt-4 border-t border-border/50">
+                    <Link href={`/product/${selectedLocation.slug}`}>
+                      <Button className="w-full h-12 rounded-none bg-primary hover:bg-accent transition-all uppercase tracking-[0.2em] text-[10px] font-bold">
+                        Enter This Story <ArrowRight className="ml-2 h-3 w-3" />
+                      </Button>
+                    </Link>
+                  </div>
+                </CardContent>
+              </div>
             </Card>
           </div>
         )}
       </div>
 
-      <div className="bg-background text-foreground py-12">
+      {/* Region Fast-Travel Bar */}
+      <div className="bg-background text-foreground py-16 border-t border-border/5">
         <div className="container mx-auto px-4 md:px-8">
-           <div className="flex flex-wrap gap-x-12 gap-y-6 justify-center">
-              {PRODUCTS.map((p) => (
-                <button 
-                  key={p.id}
-                  onClick={() => setSelectedLocation(p)}
-                  className={`text-[10px] uppercase tracking-[0.2em] font-bold pb-1 border-b transition-all ${selectedLocation?.id === p.id ? 'border-accent text-accent' : 'border-transparent text-muted-foreground hover:text-foreground'}`}
-                >
-                  {p.origin}
-                </button>
-              ))}
+           <div className="flex flex-col md:flex-row items-center justify-center gap-12 text-center md:text-left">
+              <div className="flex items-center gap-3 text-accent">
+                <Globe className="h-5 w-5 animate-spin-slow" />
+                <span className="text-[10px] uppercase tracking-[0.4em] font-bold">Jump to Region</span>
+              </div>
+              <div className="flex flex-wrap gap-x-10 gap-y-6 justify-center max-w-4xl">
+                {Array.from(new Set(PRODUCTS.map(p => p.origin))).map((origin) => {
+                  const representativeProduct = PRODUCTS.find(p => p.origin === origin);
+                  return (
+                    <button 
+                      key={origin}
+                      onClick={() => representativeProduct && setSelectedLocation(representativeProduct)}
+                      className={`text-[10px] uppercase tracking-[0.25em] font-bold pb-2 border-b-2 transition-all duration-500
+                        ${selectedLocation?.origin === origin ? 'border-accent text-accent' : 'border-transparent text-muted-foreground hover:text-foreground hover:border-accent/30'}`}
+                    >
+                      {origin}
+                    </button>
+                  );
+                })}
+              </div>
            </div>
         </div>
       </div>

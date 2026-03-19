@@ -23,6 +23,7 @@ const ORIGIN_COORDS: Record<string, { top: number; left: number }> = {
 
 export default function MapPage() {
   const [selectedLocation, setSelectedLocation] = useState<typeof PRODUCTS[0] | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [isZoomed, setIsZoomed] = useState(false);
 
   const mapImage = placeholderData.placeholderImages.find(img => img.id === 'world-map-high-res')?.imageUrl || "";
@@ -62,37 +63,39 @@ export default function MapPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white flex flex-col overflow-hidden">
-      {/* Editorial Header */}
-      <div className="container mx-auto px-4 md:px-8 pt-12 pb-8 z-30 pointer-events-none relative">
-        <div className="max-w-3xl space-y-6 pointer-events-auto">
-          <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold">The World of Nomadstyle</span>
-          <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl leading-none">Discoveries Map</h1>
-          <p className="text-white/60 text-lg md:text-xl leading-relaxed max-w-2xl border-l border-accent/30 pl-8 italic">
-            Trace the origins of our collection on a high-fidelity global landscape. Select a marker to journey into the cultural landscape where it was born.
-          </p>
+    <div className="h-screen w-full bg-[#050505] text-white flex flex-col overflow-hidden relative">
+      {/* Editorial Header - Overlay Style */}
+      <div className="absolute top-0 left-0 right-0 p-12 z-30 pointer-events-none">
+        <div className="container mx-auto px-4 md:px-8">
+          <div className="max-w-3xl space-y-6 pointer-events-auto">
+            <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold drop-shadow-md">The World of Nomadstyle</span>
+            <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl leading-none drop-shadow-lg">Discoveries Map</h1>
+            <p className="text-white/80 text-lg md:text-xl leading-relaxed max-w-2xl border-l border-accent/50 pl-8 italic backdrop-blur-[2px] bg-black/5 p-4 rounded-r-lg">
+              Trace the origins of our collection on a vivid global landscape. Hover over a marker to see its origin, and select to journey into its cultural landscape.
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Interactive Map Canvas */}
-      <div className="flex-1 relative overflow-hidden bg-[#050505]">
+      {/* Interactive Map Canvas - Full Frame */}
+      <div className="flex-1 relative overflow-hidden bg-[#050505] cursor-grab active:cursor-grabbing">
         {/* World Map Background Container */}
         <div 
           className="absolute inset-0 flex items-center justify-center transition-transform duration-[2500ms] ease-in-out"
           style={getMapStyle()}
         >
-          <div className="relative w-[2400px] aspect-[2/1]">
+          <div className="relative w-[3200px] h-[1600px] aspect-[2/1]">
             <Image 
               src={mapImage}
               alt="World Topographical Map"
               fill
-              className="object-cover brightness-[0.6] contrast-[1.2] saturate-[0.8]"
+              className="object-cover brightness-[0.8] contrast-[1.1] saturate-[1.1]"
               priority
-              data-ai-hint="world map"
+              data-ai-hint="vivid world map"
             />
             
             {/* Grid Overlay for technical feel */}
-            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none" />
+            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 pointer-events-none" />
             
             {/* High-fidelity Markers */}
             <div className="absolute inset-0">
@@ -100,29 +103,35 @@ export default function MapPage() {
                 <button
                   key={product.id}
                   className={cn(
-                    "absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-700",
+                    "absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-700 group",
                     selectedLocation?.id === product.id ? 'scale-100' : 'hover:scale-125'
                   )}
                   style={{ top: `${product.coords.top}%`, left: `${product.coords.left}%` }}
                   onClick={() => handleMarkerClick(product)}
+                  onMouseEnter={() => setHoveredId(product.id)}
+                  onMouseLeave={() => setHoveredId(null)}
                 >
                   <div className="relative flex items-center justify-center">
-                    {/* The Sonar Pulse */}
+                    {/* The Sonar Pulse - Larger Core */}
                     <div className={cn(
-                      "w-3 h-3 rounded-full border border-white/80 transition-all duration-500",
+                      "w-5 h-5 rounded-full border-2 border-white/90 transition-all duration-500",
                       selectedLocation?.id === product.id 
-                        ? 'bg-accent shadow-[0_0_25px_rgba(153,51,51,1)]' 
-                        : 'bg-white/40 backdrop-blur-md group-hover:bg-accent'
-                    )} />
-                    <div className={cn(
-                      "absolute -inset-4 rounded-full animate-pulse border border-accent/40 opacity-40 pointer-events-none",
-                      selectedLocation?.id === product.id ? 'block' : 'hidden'
+                        ? 'bg-accent shadow-[0_0_35px_rgba(153,51,51,1)]' 
+                        : 'bg-white/60 backdrop-blur-md group-hover:bg-accent group-hover:border-accent'
                     )} />
                     
-                    {/* Floating Label */}
+                    {/* Animated Pulse Rings */}
+                    <div className={cn(
+                      "absolute -inset-6 rounded-full animate-pulse border-2 border-accent/40 opacity-40 pointer-events-none",
+                      (selectedLocation?.id === product.id || hoveredId === product.id) ? 'block' : 'hidden'
+                    )} />
+                    
+                    {/* Floating Label - Show on hover or selection */}
                     <span className={cn(
-                      "absolute top-full mt-3 text-[7px] uppercase tracking-widest font-bold transition-all duration-500 bg-black/80 px-2 py-1 border border-white/10 backdrop-blur-sm whitespace-nowrap",
-                      selectedLocation?.id === product.id ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
+                      "absolute top-full mt-4 text-[10px] uppercase tracking-[0.3em] font-bold transition-all duration-500 bg-black/90 px-4 py-2 border border-white/20 backdrop-blur-md whitespace-nowrap rounded-sm shadow-2xl",
+                      (selectedLocation?.id === product.id || hoveredId === product.id) 
+                        ? 'opacity-100 translate-y-0 visible' 
+                        : 'opacity-0 translate-y-2 invisible'
                     )}>
                       {product.origin}
                     </span>
@@ -135,17 +144,17 @@ export default function MapPage() {
 
         {/* Selected Discovery Detail Panel */}
         {selectedLocation && (
-          <div className="absolute bottom-8 left-4 right-4 md:left-auto md:right-12 md:bottom-auto md:top-1/2 md:-translate-y-1/2 z-40 w-full max-w-xl animate-in fade-in slide-in-from-right-16 duration-1000">
-            <Card className="bg-[#141312] text-white border-none rounded-none shadow-[0_50px_100px_-20px_rgba(0,0,0,1)] relative overflow-hidden group">
+          <div className="absolute bottom-12 left-1/2 -translate-x-1/2 md:left-auto md:right-16 md:top-1/2 md:-translate-y-1/2 md:translate-x-0 z-40 w-[90%] max-w-2xl animate-in fade-in slide-in-from-bottom-8 md:slide-in-from-right-16 duration-1000">
+            <Card className="bg-[#141312]/95 backdrop-blur-lg text-white border-none rounded-none shadow-[0_50px_100px_-20px_rgba(0,0,0,1)] relative overflow-hidden group border border-white/5">
               <button 
                 onClick={handleClose}
-                className="absolute top-6 right-6 z-50 bg-black/50 backdrop-blur-md text-white hover:text-accent transition-all p-2 rounded-full border border-white/10"
+                className="absolute top-6 right-6 z-50 bg-black/50 backdrop-blur-md text-white hover:text-accent transition-all p-3 rounded-full border border-white/10"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
               
-              <div className="flex flex-col md:flex-row">
-                <div className="relative h-64 md:h-auto md:w-1/2 overflow-hidden">
+              <div className="flex flex-col md:flex-row h-full">
+                <div className="relative h-72 md:h-auto md:w-1/2 overflow-hidden">
                   <Image 
                     src={selectedLocation.image} 
                     alt={selectedLocation.name} 
@@ -155,21 +164,21 @@ export default function MapPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-[#141312] via-transparent to-transparent md:hidden" />
                 </div>
                 
-                <CardContent className="p-8 md:p-10 md:w-1/2 flex flex-col justify-center space-y-6">
-                  <div className="space-y-2">
-                    <span className="text-[10px] uppercase tracking-[0.4em] text-accent font-bold block">{selectedLocation.origin}</span>
-                    <h3 className="font-headline text-3xl leading-tight">{selectedLocation.name}</h3>
+                <CardContent className="p-10 md:p-14 md:w-1/2 flex flex-col justify-center space-y-8">
+                  <div className="space-y-3">
+                    <span className="text-[10px] uppercase tracking-[0.5em] text-accent font-bold block">{selectedLocation.origin}</span>
+                    <h3 className="font-headline text-4xl leading-tight">{selectedLocation.name}</h3>
                   </div>
                   
-                  <p className="text-white/60 text-sm leading-relaxed italic border-l border-accent/30 pl-6">
-                    "{selectedLocation.story.substring(0, 160)}..."
+                  <p className="text-white/70 text-lg leading-relaxed italic border-l-2 border-accent/40 pl-8">
+                    "{selectedLocation.story.substring(0, 180)}..."
                   </p>
                   
-                  <div className="pt-4">
+                  <div className="pt-6">
                     <Link href={`/product/${selectedLocation.slug}`}>
-                      <Button className="w-full h-12 rounded-none bg-primary hover:bg-accent text-white transition-all uppercase tracking-[0.3em] text-[10px] font-bold gap-3 group/btn">
+                      <Button className="w-full h-16 rounded-none bg-primary hover:bg-accent text-white transition-all uppercase tracking-[0.4em] text-xs font-bold gap-4 group/btn">
                         Enter This Story 
-                        <ArrowRight className="h-3 w-3 transition-transform group-hover/btn:translate-x-1" />
+                        <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-2" />
                       </Button>
                     </Link>
                   </div>
@@ -180,34 +189,34 @@ export default function MapPage() {
         )}
 
         {/* Map Controls */}
-        <div className="absolute bottom-12 left-8 z-30 flex flex-col gap-4">
+        <div className="absolute bottom-16 left-12 z-30 flex flex-col gap-6">
           <Button 
             variant="outline" 
             size="icon" 
             onClick={() => setIsZoomed(!isZoomed)}
-            className="w-12 h-12 rounded-full bg-white/5 border-white/10 hover:bg-accent hover:border-accent text-white transition-all backdrop-blur-md"
+            className="w-14 h-14 rounded-full bg-white/10 border-white/20 hover:bg-accent hover:border-accent text-white transition-all backdrop-blur-xl shadow-2xl"
           >
-            {isZoomed ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            {isZoomed ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
           </Button>
           <Button 
             variant="outline" 
             size="icon" 
-            className="w-12 h-12 rounded-full bg-white/5 border-white/10 hover:bg-accent hover:border-accent text-white transition-all backdrop-blur-md"
+            className="w-14 h-14 rounded-full bg-white/10 border-white/20 hover:bg-accent hover:border-accent text-white transition-all backdrop-blur-xl shadow-2xl"
           >
-            <Globe className="h-4 w-4" />
+            <Globe className="h-5 w-5" />
           </Button>
         </div>
       </div>
 
-      {/* Region Fast-Travel Bar */}
-      <div className="bg-[#050505] text-white py-12 border-t border-white/5 z-20">
+      {/* Region Fast-Travel Bar - Floating Editorial Style */}
+      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/80 to-transparent text-white py-16 z-20">
         <div className="container mx-auto px-4 md:px-8">
-           <div className="flex flex-col md:flex-row items-center justify-center gap-12">
-              <div className="flex items-center gap-4 text-accent/60">
-                <div className="w-8 h-px bg-accent/30 hidden md:block" />
-                <span className="text-[10px] uppercase tracking-[0.5em] font-bold">Quick Discovery</span>
+           <div className="flex flex-col md:flex-row items-center justify-center gap-16">
+              <div className="flex items-center gap-6 text-accent/80">
+                <div className="w-12 h-px bg-accent/40 hidden md:block" />
+                <span className="text-[10px] uppercase tracking-[0.6em] font-bold">Quick Discovery</span>
               </div>
-              <div className="flex flex-wrap gap-x-10 gap-y-4 justify-center max-w-5xl">
+              <div className="flex flex-wrap gap-x-12 gap-y-6 justify-center max-w-6xl">
                 {Array.from(new Set(PRODUCTS.map(p => p.origin))).map((origin) => {
                   const representativeProduct = PRODUCTS.find(p => p.origin === origin);
                   return (representativeProduct && 
@@ -215,8 +224,8 @@ export default function MapPage() {
                       key={origin}
                       onClick={() => handleMarkerClick(representativeProduct)}
                       className={cn(
-                        "text-[10px] uppercase tracking-[0.3em] font-bold pb-1 border-b-2 transition-all duration-500",
-                        selectedLocation?.origin === origin ? 'border-accent text-accent' : 'border-transparent text-white/40 hover:text-white hover:border-white/20'
+                        "text-[10px] uppercase tracking-[0.4em] font-bold pb-2 border-b-2 transition-all duration-500",
+                        selectedLocation?.origin === origin ? 'border-accent text-accent' : 'border-transparent text-white/50 hover:text-white hover:border-white/30'
                       )}
                     >
                       {origin}

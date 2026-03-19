@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -58,7 +57,7 @@ export const Footer = () => {
               <span className="font-headline text-3xl tracking-tighter text-background">Nomadstyle</span>
             </Link>
             <p className="text-muted-foreground text-sm max-w-xs leading-relaxed">
-              A curated collection of handmade objects and rare finds discovered across the world. Each piece carries a story, cultural origin, and sense of discovery.
+              A curated collection of handmade objects and rare finds created and discovered across the world. Each piece carries a story, cultural origin, and sense of discovery.
             </p>
             <div className="flex items-center gap-4 text-background/60">
               <Link href="#" className="hover:text-accent transition-colors"><Instagram className="h-5 w-5" /></Link>

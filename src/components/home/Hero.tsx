@@ -23,7 +23,7 @@ export const Hero = () => {
             Objects With <br className="hidden md:block" /> Stories
           </h1>
           <p className="font-body text-lg md:text-2xl font-light tracking-widest uppercase max-w-2xl mx-auto opacity-90">
-            Handmade jewellery, bags and rare finds discovered across the world.
+            Handmade jewellery, bags and rare finds created and discovered across the world.
           </p>
           <div className="pt-8">
             <Link href="/category/rare-finds">

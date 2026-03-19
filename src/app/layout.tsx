@@ -8,7 +8,7 @@ import {FirebaseClientProvider} from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'Nomadstyle | Objects With Stories',
-  description: 'Curated handmade jewellery, bags and rare finds discovered across the world.',
+  description: 'Handmade jewellery, bags and rare finds created and discovered across the world.',
 };
 
 export default function RootLayout({

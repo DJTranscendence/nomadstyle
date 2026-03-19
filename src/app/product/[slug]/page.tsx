@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from 'next/navigation';
-import { PRODUCTS, ARTISANS, Product } from '@/lib/data';
+import { PRODUCTS, ARTISANS } from '@/lib/data';
 import Image from 'next/image';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
@@ -9,19 +9,15 @@ import { useState, useMemo } from 'react';
 import { 
   ArrowLeft, 
   MapPin, 
-  Hammer, 
-  History, 
   Layers, 
   Share2, 
   Heart, 
   Minus, 
   Plus, 
   Truck, 
-  ShieldCheck, 
   RefreshCw,
   User,
-  AlertCircle,
-  ArrowRight
+  AlertCircle
 } from 'lucide-react';
 import Link from 'next/link';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -36,23 +32,17 @@ export default function ProductPage() {
   const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
 
-  // Recommendation logic: Find 3 similar products based on category
   const alternatives = useMemo(() => {
     if (!product) return [];
-    
-    // First, find products in the same category (excluding current)
     let similar = PRODUCTS.filter(p => p.category === product.category && p.id !== product.id);
-    
-    // If we don't have 3, add products from other categories
     if (similar.length < 3) {
       const others = PRODUCTS.filter(p => p.category !== product.category && p.id !== product.id);
       similar = [...similar, ...others];
     }
-    
     return similar.slice(0, 3);
   }, [product]);
 
-  if (!product) return <div>Product not found</div>;
+  if (!product) return <div className="min-h-screen flex items-center justify-center font-headline text-2xl">Discovery not found.</div>;
 
   const handleAddToCart = () => {
     addToCart(product);
@@ -70,7 +60,6 @@ export default function ProductPage() {
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start mb-32">
-          {/* Images Section */}
           <div className="space-y-8">
             <div className="relative aspect-[4/5] bg-muted overflow-hidden group">
               <Image
@@ -91,14 +80,13 @@ export default function ProductPage() {
             </div>
           </div>
 
-          {/* Content Section */}
           <div className="space-y-12 sticky top-28">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4 text-xs uppercase tracking-widest text-accent font-bold">
                    <span>{product.category}</span>
-                   {product.stock < 10 && (
-                     <span className="text-destructive">Only {product.stock} available</span>
+                   {product.stock < 5 && (
+                     <span className="text-destructive animate-pulse">Rare Availability</span>
                    )}
                 </div>
                 {artisan && (
@@ -150,7 +138,7 @@ export default function ProductPage() {
               </div>
 
               <div className="space-y-6">
-                <div className="flex items-center gap-6">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-6">
                    <div className="flex items-center border border-border h-14">
                       <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="w-12 h-full flex items-center justify-center hover:bg-muted transition-colors"><Minus className="h-4 w-4" /></button>
                       <span className="w-12 text-center font-medium">{quantity}</span>
@@ -181,11 +169,11 @@ export default function ProductPage() {
                     <div className="space-y-4">
                        <div>
                          <h5 className="text-foreground font-medium mb-1">Technique</h5>
-                         <p>{product.craftMethod}</p>
+                         <p>{product.craftMethod || "Traditional handcrafted methods unique to the region of discovery."}</p>
                        </div>
                        <div>
                          <h5 className="text-foreground font-medium mb-1">Heritage</h5>
-                         <p>{product.culturalContext}</p>
+                         <p>{product.culturalContext || "Each piece carries the historical weight of its community."}</p>
                        </div>
                     </div>
                   </AccordionContent>
@@ -197,14 +185,14 @@ export default function ProductPage() {
                   <AccordionContent className="text-muted-foreground leading-relaxed pt-2">
                     <div className="space-y-3">
                        <div className="flex items-start gap-3">
-                          <Truck className="h-4 w-4 mt-0.5" />
+                          <Truck className="h-4 w-4 mt-0.5 text-accent" />
                           <div>
                             <span className="text-foreground font-medium block">Complimentary Shipping</span>
                             <span>On all global discoveries over $200. Securely packed and trackable.</span>
                           </div>
                        </div>
                        <div className="flex items-start gap-3">
-                          <RefreshCw className="h-4 w-4 mt-0.5" />
+                          <RefreshCw className="h-4 w-4 mt-0.5 text-accent" />
                           <div>
                             <span className="text-foreground font-medium block">30-Day Discovery Period</span>
                             <span>Return any piece in its original condition within 30 days.</span>
@@ -221,14 +209,14 @@ export default function ProductPage() {
         {/* Recommendation Engine Section */}
         <section className="space-y-16 py-24 border-t border-border/50">
           <div className="bg-secondary/20 p-10 md:p-16 space-y-10 border-l-4 border-accent">
-            <div className="flex items-start gap-6">
-              <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
-                <AlertCircle className="h-6 w-6" />
+            <div className="flex flex-col md:flex-row items-start gap-8">
+              <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
+                <AlertCircle className="h-8 w-8" />
               </div>
               <div className="space-y-6">
                 <div className="space-y-2">
                   <span className="text-[10px] uppercase tracking-[0.3em] text-accent font-bold">Provenance Note</span>
-                  <h2 className="font-headline text-3xl md:text-4xl text-primary">Limited Small-Batch Production</h2>
+                  <h2 className="font-headline text-3xl md:text-4xl text-primary">Authentic Small-Batch Production</h2>
                 </div>
                 <p className="text-muted-foreground text-lg leading-relaxed max-w-3xl italic">
                   "As these are handmade and made in small batches subject to availability of the materials, this product may not be available. If it is not, would you rather cancel the order (and be charged nothing) or would you accept one of these alternatives?"
@@ -264,32 +252,6 @@ export default function ProductPage() {
           </div>
         </section>
       </div>
-
-      {/* Structured Data for SEO */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org/",
-            "@type": "Product",
-            "name": product.name,
-            "image": [product.image],
-            "description": product.story,
-            "sku": product.id,
-            "brand": {
-              "@type": "Brand",
-              "name": "Nomadstyle"
-            },
-            "offers": {
-              "@type": "Offer",
-              "url": `https://nomadstyle.com/product/${product.slug}`,
-              "priceCurrency": "USD",
-              "price": product.price,
-              "availability": product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
-            }
-          }),
-        }}
-      />
     </div>
   );
 }

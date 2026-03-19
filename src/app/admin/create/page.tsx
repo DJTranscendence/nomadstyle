@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -10,7 +9,6 @@ import {
   Search, 
   ArrowLeft, 
   Loader2, 
-  CheckCircle2, 
   Globe, 
   Type, 
   Image as ImageIcon,

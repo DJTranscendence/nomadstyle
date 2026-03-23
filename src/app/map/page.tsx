@@ -1,66 +1,102 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { PRODUCTS } from '@/lib/data';
-import { MapPin, ArrowRight, X, Globe, Maximize2, Minimize2 } from 'lucide-react';
+import { ArrowRight, X, Globe, Maximize2, Minimize2, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import placeholderData from '@/app/lib/placeholder-images.json';
+import { GoogleMap, useJsApiLoader, OverlayView } from '@react-google-maps/api';
 
-// Coordinate mapping refined for standard Equirectangular projection
-const ORIGIN_COORDS: Record<string, { top: number; left: number }> = {
-  "Pushkar, Rajasthan": { top: 35.2, left: 70.7 },
-  "Fes, Morocco": { top: 31.1, left: 48.6 },
-  "Varanasi, India": { top: 35.9, left: 73.0 },
-  "Kathmandu Valley, Nepal": { top: 34.6, left: 73.6 },
-  "Oaxaca, Mexico": { top: 40.5, left: 23.1 },
-  "Cusco, Peru": { top: 57.5, left: 30.0 },
+// Real-world coordinates for the product origins
+const ORIGIN_COORDS: Record<string, { lat: number; lng: number }> = {
+  "Pushkar, Rajasthan": { lat: 26.4897, lng: 74.5511 },
+  "Fes, Morocco": { lat: 34.0331, lng: -5.0003 },
+  "Varanasi, India": { lat: 25.3176, lng: 82.9739 },
+  "Kathmandu Valley, Nepal": { lat: 27.7172, lng: 85.3240 },
+  "Oaxaca, Mexico": { lat: 17.0732, lng: -96.7266 },
+  "Cusco, Peru": { lat: -13.5319, lng: -71.9675 },
 };
+
+const mapContainerStyle = {
+  width: '100%',
+  height: '100vh',
+};
+
+const mapOptions = {
+  disableDefaultUI: true,
+  zoomControl: false,
+  mapTypeId: 'hybrid', // Satellite view with labels
+  styles: [
+    {
+      "elementType": "geometry",
+      "stylers": [{ "color": "#1d2c4d" }]
+    },
+    {
+      "elementType": "labels.text.fill",
+      "stylers": [{ "color": "#8ec3b9" }]
+    },
+    {
+      "elementType": "labels.text.stroke",
+      "stylers": [{ "color": "#1a3646" }]
+    }
+  ]
+};
+
+const defaultCenter = { lat: 20, lng: 0 };
 
 export default function MapPage() {
   const [selectedLocation, setSelectedLocation] = useState<typeof PRODUCTS[0] | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [isZoomed, setIsZoomed] = useState(false);
+  const [map, setMap] = useState<google.maps.Map | null>(null);
 
-  const mapImage = placeholderData.placeholderImages.find(img => img.id === 'world-map-high-res')?.imageUrl || "";
+  const { isLoaded } = useJsApiLoader({
+    id: 'google-map-script',
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "", // User must provide this in .env
+  });
 
-  const mapMarkers = useMemo(() => {
-    return PRODUCTS.map(product => ({
-      ...product,
-      coords: ORIGIN_COORDS[product.origin] || { top: 50, left: 50 }
-    }));
+  const onMapLoad = useCallback((mapInstance: google.maps.Map) => {
+    setMap(mapInstance);
   }, []);
 
   const handleMarkerClick = (product: typeof PRODUCTS[0]) => {
     setSelectedLocation(product);
-    setIsZoomed(true);
+    const coords = ORIGIN_COORDS[product.origin] || defaultCenter;
+    if (map) {
+      map.panTo(coords);
+      // Cinematic zoom sequence
+      map.setZoom(10);
+    }
   };
 
   const handleClose = () => {
     setSelectedLocation(null);
-    setIsZoomed(false);
-  };
-
-  const getMapStyle = () => {
-    if (!isZoomed || !selectedLocation) {
-      return {
-        transform: 'scale(1) translate(0, 0)',
-      };
+    if (map) {
+      map.setZoom(3);
+      map.panTo(defaultCenter);
     }
-
-    const coords = ORIGIN_COORDS[selectedLocation.origin] || { top: 50, left: 50 };
-    // Multi-stage translation to bring markers to comfortable focal point
-    const translateX = (50 - coords.left) * 0.8;
-    const translateY = (50 - coords.top) * 0.8;
-    
-    return {
-      transform: `scale(4.5) translate(${translateX}%, ${translateY}%)`,
-    };
   };
+
+  const toggleZoom = () => {
+    if (map) {
+      const currentZoom = map.getZoom() || 3;
+      map.setZoom(currentZoom > 5 ? 3 : 10);
+    }
+  };
+
+  if (!isLoaded) {
+    return (
+      <div className="h-screen w-full bg-[#050505] flex items-center justify-center text-white">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-12 w-12 animate-spin mx-auto text-accent" />
+          <p className="font-headline text-xl italic">Initiating Global Journey...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="h-screen w-full bg-[#050505] text-white flex flex-col overflow-hidden relative">
@@ -70,77 +106,71 @@ export default function MapPage() {
           <div className="max-w-3xl space-y-6 pointer-events-auto">
             <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold drop-shadow-md">The World of Nomadstyle</span>
             <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl leading-none drop-shadow-lg">Discoveries Map</h1>
-            <p className="text-white/80 text-lg md:text-xl leading-relaxed max-w-2xl border-l border-accent/50 pl-8 italic backdrop-blur-[2px] bg-black/5 p-4 rounded-r-lg">
-              Trace the origins of our collection on a vivid global landscape. Hover over a marker to see its origin, and select to journey into its cultural landscape.
+            <p className="text-white/80 text-lg md:text-xl leading-relaxed max-w-2xl border-l border-accent/50 pl-8 italic backdrop-blur-[2px] bg-black/20 p-4 rounded-r-lg">
+              Trace the origins of our collection across the globe. Use actual satellite imagery to explore the cultural landscapes that shape our unique finds.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Interactive Map Canvas - Full Frame */}
-      <div className="flex-1 relative overflow-hidden bg-[#050505] cursor-grab active:cursor-grabbing">
-        {/* World Map Background Container */}
-        <div 
-          className="absolute inset-0 flex items-center justify-center transition-transform duration-[2500ms] ease-in-out"
-          style={getMapStyle()}
+      {/* Google Map Container */}
+      <div className="flex-1 relative overflow-hidden bg-[#050505]">
+        <GoogleMap
+          mapContainerStyle={mapContainerStyle}
+          center={defaultCenter}
+          zoom={3}
+          onLoad={onMapLoad}
+          options={mapOptions}
         >
-          <div className="relative w-[3200px] h-[1600px] aspect-[2/1]">
-            <Image 
-              src={mapImage}
-              alt="World Topographical Map"
-              fill
-              className="object-cover brightness-[0.8] contrast-[1.1] saturate-[1.1]"
-              priority
-              data-ai-hint="vivid world map"
-            />
-            
-            {/* Grid Overlay for technical feel */}
-            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 pointer-events-none" />
-            
-            {/* High-fidelity Markers */}
-            <div className="absolute inset-0">
-              {mapMarkers.map((product) => (
+          {PRODUCTS.map((product) => {
+            const coords = ORIGIN_COORDS[product.origin];
+            if (!coords) return null;
+
+            return (
+              <OverlayView
+                key={product.id}
+                position={coords}
+                mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+              >
                 <button
-                  key={product.id}
                   className={cn(
-                    "absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-700 group",
+                    "absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-700 group",
                     selectedLocation?.id === product.id ? 'scale-100' : 'hover:scale-125'
                   )}
-                  style={{ top: `${product.coords.top}%`, left: `${product.coords.left}%` }}
                   onClick={() => handleMarkerClick(product)}
                   onMouseEnter={() => setHoveredId(product.id)}
                   onMouseLeave={() => setHoveredId(null)}
                 >
                   <div className="relative flex items-center justify-center">
-                    {/* The Sonar Pulse - Larger Core */}
+                    {/* The Sonar Pulse Marker - Large and Dynamic */}
                     <div className={cn(
-                      "w-5 h-5 rounded-full border-2 border-white/90 transition-all duration-500",
+                      "w-8 h-8 rounded-full border-4 border-white/90 transition-all duration-500",
                       selectedLocation?.id === product.id 
-                        ? 'bg-accent shadow-[0_0_35px_rgba(153,51,51,1)]' 
-                        : 'bg-white/60 backdrop-blur-md group-hover:bg-accent group-hover:border-accent'
+                        ? 'bg-accent shadow-[0_0_50px_rgba(153,51,51,1)]' 
+                        : 'bg-white/40 backdrop-blur-md group-hover:bg-accent group-hover:border-accent'
                     )} />
                     
-                    {/* Animated Pulse Rings */}
+                    {/* Pulsing Rings */}
                     <div className={cn(
-                      "absolute -inset-6 rounded-full animate-pulse border-2 border-accent/40 opacity-40 pointer-events-none",
+                      "absolute -inset-8 rounded-full animate-pulse border-2 border-accent/40 opacity-40 pointer-events-none",
                       (selectedLocation?.id === product.id || hoveredId === product.id) ? 'block' : 'hidden'
                     )} />
                     
-                    {/* Floating Label - Show on hover or selection */}
+                    {/* Hover Label */}
                     <span className={cn(
-                      "absolute top-full mt-4 text-[10px] uppercase tracking-[0.3em] font-bold transition-all duration-500 bg-black/90 px-4 py-2 border border-white/20 backdrop-blur-md whitespace-nowrap rounded-sm shadow-2xl",
+                      "absolute top-full mt-6 text-xs uppercase tracking-[0.3em] font-bold transition-all duration-500 bg-black/90 px-6 py-3 border border-white/20 backdrop-blur-md whitespace-nowrap rounded-none shadow-2xl z-50",
                       (selectedLocation?.id === product.id || hoveredId === product.id) 
                         ? 'opacity-100 translate-y-0 visible' 
-                        : 'opacity-0 translate-y-2 invisible'
+                        : 'opacity-0 translate-y-4 invisible'
                     )}>
                       {product.origin}
                     </span>
                   </div>
                 </button>
-              ))}
-            </div>
-          </div>
-        </div>
+              </OverlayView>
+            );
+          })}
+        </GoogleMap>
 
         {/* Selected Discovery Detail Panel */}
         {selectedLocation && (
@@ -193,14 +223,15 @@ export default function MapPage() {
           <Button 
             variant="outline" 
             size="icon" 
-            onClick={() => setIsZoomed(!isZoomed)}
+            onClick={toggleZoom}
             className="w-14 h-14 rounded-full bg-white/10 border-white/20 hover:bg-accent hover:border-accent text-white transition-all backdrop-blur-xl shadow-2xl"
           >
-            {isZoomed ? <Minimize2 className="h-5 w-5" /> : <Maximize2 className="h-5 w-5" />}
+            <Maximize2 className="h-5 w-5" />
           </Button>
           <Button 
             variant="outline" 
             size="icon" 
+            onClick={() => map?.setMapTypeId(map?.getMapTypeId() === 'hybrid' ? 'roadmap' : 'hybrid')}
             className="w-14 h-14 rounded-full bg-white/10 border-white/20 hover:bg-accent hover:border-accent text-white transition-all backdrop-blur-xl shadow-2xl"
           >
             <Globe className="h-5 w-5" />
@@ -208,7 +239,7 @@ export default function MapPage() {
         </div>
       </div>
 
-      {/* Region Fast-Travel Bar - Floating Editorial Style */}
+      {/* Region Fast-Travel Bar - Editorial Style */}
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/80 to-transparent text-white py-16 z-20">
         <div className="container mx-auto px-4 md:px-8">
            <div className="flex flex-col md:flex-row items-center justify-center gap-16">

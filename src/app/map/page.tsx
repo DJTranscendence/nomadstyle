@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useMemo, useCallback } from 'react';
@@ -29,7 +28,7 @@ const mapContainerStyle = {
 const mapOptions = {
   disableDefaultUI: true,
   zoomControl: false,
-  mapTypeId: 'hybrid', // Satellite view with labels
+  mapTypeId: 'hybrid', // Real-world satellite view
   styles: [
     {
       "elementType": "geometry",
@@ -55,7 +54,7 @@ export default function MapPage() {
 
   const { isLoaded } = useJsApiLoader({
     id: 'google-map-script',
-    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "", // User must provide this in .env
+    googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "", 
   });
 
   const onMapLoad = useCallback((mapInstance: google.maps.Map) => {
@@ -67,8 +66,7 @@ export default function MapPage() {
     const coords = ORIGIN_COORDS[product.origin] || defaultCenter;
     if (map) {
       map.panTo(coords);
-      // Cinematic zoom sequence
-      map.setZoom(10);
+      map.setZoom(10); // Cinematic zoom
     }
   };
 
@@ -100,20 +98,20 @@ export default function MapPage() {
 
   return (
     <div className="h-screen w-full bg-[#050505] text-white flex flex-col overflow-hidden relative">
-      {/* Editorial Header - Overlay Style */}
+      {/* Editorial Header */}
       <div className="absolute top-0 left-0 right-0 p-12 z-30 pointer-events-none">
         <div className="container mx-auto px-4 md:px-8">
           <div className="max-w-3xl space-y-6 pointer-events-auto">
             <span className="text-xs uppercase tracking-[0.4em] text-accent font-bold drop-shadow-md">The World of Nomadstyle</span>
             <h1 className="font-headline text-5xl md:text-7xl lg:text-8xl leading-none drop-shadow-lg">Discoveries Map</h1>
             <p className="text-white/80 text-lg md:text-xl leading-relaxed max-w-2xl border-l border-accent/50 pl-8 italic backdrop-blur-[2px] bg-black/20 p-4 rounded-r-lg">
-              Trace the origins of our collection across the globe. Use actual satellite imagery to explore the cultural landscapes that shape our unique finds.
+              Trace the origins of our collection across the globe using actual satellite imagery to explore the cultural landscapes that shape our unique finds.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Google Map Container */}
+      {/* Google Map */}
       <div className="flex-1 relative overflow-hidden bg-[#050505]">
         <GoogleMap
           mapContainerStyle={mapContainerStyle}
@@ -142,7 +140,7 @@ export default function MapPage() {
                   onMouseLeave={() => setHoveredId(null)}
                 >
                   <div className="relative flex items-center justify-center">
-                    {/* The Sonar Pulse Marker - Large and Dynamic */}
+                    {/* The Sonar Pulse Marker */}
                     <div className={cn(
                       "w-8 h-8 rounded-full border-4 border-white/90 transition-all duration-500",
                       selectedLocation?.id === product.id 
@@ -239,7 +237,7 @@ export default function MapPage() {
         </div>
       </div>
 
-      {/* Region Fast-Travel Bar - Editorial Style */}
+      {/* Region Fast-Travel Bar */}
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/80 to-transparent text-white py-16 z-20">
         <div className="container mx-auto px-4 md:px-8">
            <div className="flex flex-col md:flex-row items-center justify-center gap-16">

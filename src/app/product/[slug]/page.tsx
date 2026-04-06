@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useParams } from 'next/navigation';
@@ -43,24 +42,25 @@ export default function ProductPage() {
     return similar.slice(0, 3);
   }, [product]);
 
-  if (!product) return <div className="min-h-screen flex items-center justify-center font-headline text-2xl">Discovery not found.</div>;
+  if (!product) return <div className="min-h-screen flex items-center justify-center font-headline text-2xl text-primary">Discovery not found.</div>;
 
   const handleAddToCart = () => {
     addToCart(product);
     toast({
-      title: "Added to cart",
-      description: `${product.name} has been added to your bag.`,
+      title: "Added to bag",
+      description: `${product.name} has been added to your collection.`,
     });
   };
 
   return (
     <div className="pb-24 pt-8 md:pt-16">
       <div className="container mx-auto px-4 md:px-8">
-        <Link href="/" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors mb-12">
+        <Link href="/shop" className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-muted-foreground hover:text-accent transition-colors mb-12">
           <ArrowLeft className="h-3 w-3" /> Back to Discoveries
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start mb-32">
+          {/* Imagery & Small Batch Notice */}
           <div className="space-y-12">
             <div className="space-y-8">
               <div className="relative aspect-[4/5] bg-muted overflow-hidden group">
@@ -73,7 +73,7 @@ export default function ProductPage() {
                 />
               </div>
               
-              {/* Small Batch Alternatives Section */}
+              {/* Small Batch Recommendations Section */}
               <section className="bg-secondary/20 p-8 space-y-8 border-l-4 border-accent">
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 text-accent">
@@ -108,7 +108,7 @@ export default function ProductPage() {
                   <Button className="flex-1 rounded-none h-12 bg-primary hover:bg-accent text-xs uppercase tracking-widest font-bold">
                     YES
                   </Button>
-                  <Link href="/" className="flex-1">
+                  <Link href="/shop" className="flex-1">
                     <Button variant="outline" className="w-full rounded-none h-12 border-muted-foreground/20 bg-background/50 text-xs uppercase tracking-widest font-bold hover:bg-background">
                       NO
                     </Button>
@@ -127,6 +127,7 @@ export default function ProductPage() {
             </div>
           </div>
 
+          {/* Details Column */}
           <div className="space-y-12 sticky top-28">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
